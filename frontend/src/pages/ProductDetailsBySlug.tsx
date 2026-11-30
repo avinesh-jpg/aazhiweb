@@ -138,6 +138,19 @@ const getSizeChartInfo = (subcategory: string | undefined): { src: string; alt: 
     };
   }
 
+  // Specific: Sleeveless Shorts Set 0Y 5Y (Boys)
+  if (
+    lower.includes('sleeveless shorts set 0y') ||
+    lower.includes('sleeveless-shorts-set-0y') ||
+    (lower.includes('sleeveless') && (lower.includes('0y 5y') || lower.includes('0y-5y') || lower.includes('0-5y')))
+  ) {     
+    return {
+      src: '/sleeveless_shorts_set_0y_5y_sizechart.png',
+      alt: 'Sleeveless Shorts Set 0Y-5Y Size Chart',
+      isFullWidth: true
+    };
+  }
+
   // 2. Specific: Sleeveless Shorts Sets
   if (lower.includes('sleeveless shorts sets')) {     
     return {
