@@ -280,6 +280,14 @@ const getSizeChartInfo = (subcategory: string | undefined): { src: string; alt: 
     };
   }
 
+  if (lower.includes('capri sets 3y-12y') || lower.includes('capri-sets-3y-12y') || lower.includes('boys capri') || (lower.includes('capri') && !lower.includes('girls'))) {
+    return {
+      src: '/boys_capri_sets_sizechart.png',                  
+      alt: 'Boys Capri Sets Size Chart',
+      isFullWidth: true
+    };
+  }
+
   if (lower.includes('girls a-line dresses') || lower.includes('girls a line dresses') || lower.includes('a-line') || lower.includes('a line')) {
     return {
       src: '/aline_frock_sizechart.png',

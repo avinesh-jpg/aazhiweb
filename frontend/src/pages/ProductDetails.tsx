@@ -286,8 +286,16 @@ const getSizeChartInfo = (subcategory: string | undefined): { src: string; alt: 
   
   if (lower.includes('luxury marvel series 4y-9y')) {
     return {
-      src: '/luxury_marvels_series_sizechart.png',
+      src: '/luxury_marvels_series_sizechart.png',                  
       alt: 'Kids Winter Collections Size Chart',
+      isFullWidth: true
+    };
+  }
+
+  if (lower.includes('capri sets 3y-12y') || lower.includes('capri-sets-3y-12y') || lower.includes('boys capri') || (lower.includes('capri') && !lower.includes('girls'))) {
+    return {
+      src: '/boys_capri_sets_sizechart.png',                  
+      alt: 'Boys Capri Sets Size Chart',
       isFullWidth: true
     };
   }
