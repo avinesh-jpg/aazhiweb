@@ -299,8 +299,8 @@ const getSizeChartInfo = (subcategory: string | undefined): { src: string; alt: 
   
   if (lower.includes('luxury marvel series 4y-9y')) {
     return {
-      src: '/luxury_marvels_series_sizechart.png',                  
-      alt: 'Kids Winter Collections Size Chart',
+      src: '/luxury_marvels.png',                  
+      alt: 'Luxury Marvel Series 4Y-9Y Size Chart',
       isFullWidth: true
     };
   }
