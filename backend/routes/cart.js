@@ -7,6 +7,38 @@ import Product from '../models/Product.js';
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'tiinyberry_secret_key_2024';
 
+// Per-cart in-memory lock to serialize concurrent cart mutations (prevents double-tap race conditions)
+const cartLocks = new Map();
+const withCartLock = (key, fn) => {
+  const prev = cartLocks.get(key) || Promise.resolve();
+  const next = prev.then(fn, fn).finally(() => {
+    if (cartLocks.get(key) === next) {
+      cartLocks.delete(key);
+    }
+  });
+  cartLocks.set(key, next);
+  return next;
+};
+
+// Consolidate any duplicate (productId, size, color) entries in cart.items
+const consolidateCartItems = (items = []) => {
+  const map = new Map();
+  for (const item of items) {
+    const normSize = String(item.size || '').trim();
+    const normColor = String(item.color || '').trim();
+    const key = `${String(item.productId)}__${normSize}__${normColor}`;
+    if (map.has(key)) {
+      map.get(key).quantity += Number(item.quantity || 1);
+    } else {
+      const plain = typeof item.toObject === 'function' ? item.toObject() : { ...item };
+      plain.size = normSize;
+      plain.color = normColor;
+      map.set(key, plain);
+    }
+  }
+  return Array.from(map.values());
+};
+
 const getCartQuery = (req) => {
   const token = req.headers.authorization?.split(' ')[1];
   
@@ -122,63 +154,77 @@ router.post('/add', async (req, res) => {
     }
     
     const query = getCartQuery(req);
-    let cart = await Cart.findOne(query);
-    
-    if (!cart) {
-      cart = new Cart({ ...query, items: [] });
-    }
-    
-    // Check if same product, same size, same color exists
-    const existingIndex = cart.items.findIndex(
-      item => String(item.productId) === String(productId) && 
-              item.size === size && 
-              item.color === color
-    );
-    
-    // Use the color image if provided, otherwise use product image
-    const imageToUse = colorImage || product.image;
-    
-    if (existingIndex > -1) {
-      // Check stock for updated quantity
-      let newQuantity = cart.items[existingIndex].quantity + quantity;
+    const lockKey = query.userId ? `user:${query.userId}` : `session:${query.sessionId}`;
+    const normSize = String(size || '').trim();
+    const normColor = String(color || '').trim();
+
+    const result = await withCartLock(lockKey, async () => {
+      let cart = await Cart.findOne(query);
       
-      if (hasNewSizeStructure) {
-        let selectedSizeObj = null;
-        const isOneSize = product.sizes[0].name === 'One Size';
-        
-        if (isOneSize) {
-          selectedSizeObj = product.sizes[0];
-        } else {
-          selectedSizeObj = product.sizes.find(s => s.name === size);
-        }
-        
-        if (selectedSizeObj && selectedSizeObj.stock < newQuantity) {
-          return res.status(400).json({ 
-            error: `Cannot add ${quantity} more. Only ${selectedSizeObj.stock} items available in ${selectedSizeObj.name} size` 
-          });
-        }
+      if (!cart) {
+        cart = new Cart({ ...query, items: [] });
       }
       
-      cart.items[existingIndex].quantity = newQuantity;
-      console.log('Updated existing item, new quantity:', cart.items[existingIndex].quantity);
-    } else {
-      cart.items.push({
-        productId: String(productId),
-        name: product.name,
-        price: product.price,
-        image: imageToUse,
-        size: size,
-        color: color,
-        colorImage: colorImage,
-        quantity
-      });
-      console.log('Added new item:', product.name, 'Color:', color, 'Size:', size, 'Image:', imageToUse);
-    }
-    
-    await cart.save();
-    
-    const totalCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
-    res.json({ success: true, items: cart.items, count: totalCount });
+      // Normalize & consolidate any existing duplicate items first
+      cart.items = consolidateCartItems(cart.items);
+
+      // Check if same product, same size, same color exists
+      const existingIndex = cart.items.findIndex(
+        item => String(item.productId) === String(productId) && 
+                String(item.size || '').trim() === normSize && 
+                String(item.color || '').trim() === normColor
+      );
+      
+      // Use the color image if provided, otherwise use product image
+      const imageToUse = colorImage || product.image;
+      
+      if (existingIndex > -1) {
+        // Check stock for updated quantity
+        let newQuantity = cart.items[existingIndex].quantity + quantity;
+        
+        if (hasNewSizeStructure) {
+          let selectedSizeObj = null;
+          const isOneSize = product.sizes[0].name === 'One Size';
+          
+          if (isOneSize) {
+            selectedSizeObj = product.sizes[0];
+          } else {
+            selectedSizeObj = product.sizes.find(s => s.name === normSize || s.name === size);
+          }
+          
+          if (selectedSizeObj && selectedSizeObj.stock < newQuantity) {
+            return {
+              status: 400,
+              body: {
+                error: `Cannot add ${quantity} more. Only ${selectedSizeObj.stock} items available in ${selectedSizeObj.name} size`
+              }
+            };
+          }
+        }
+        
+        cart.items[existingIndex].quantity = newQuantity;
+        console.log('Updated existing item, new quantity:', cart.items[existingIndex].quantity);
+      } else {
+        cart.items.push({
+          productId: String(productId),
+          name: product.name,
+          price: product.price,
+          image: imageToUse,
+          size: normSize,
+          color: normColor,
+          colorImage: colorImage || '',
+          quantity
+        });
+        console.log('Added new item:', product.name, 'Color:', normColor, 'Size:', normSize, 'Image:', imageToUse);
+      }
+      
+      await cart.save();
+      
+      const totalCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+      return { status: 200, body: { success: true, items: cart.items, count: totalCount } };
+    });
+
+    res.status(result.status).json(result.body);
   } catch (error) {
     console.error('Add to cart error:', error);
     res.status(500).json({ error: error.message });
@@ -333,10 +379,12 @@ router.post('/merge', async (req, res) => {
           }
         }
         
+        const normGuestSize = String(guestItem.size || '').trim();
+        const normGuestColor = String(guestItem.color || '').trim();
         const existingIndex = userCart.items.findIndex(
           item => String(item.productId) === String(guestItem.productId) && 
-                  item.size === guestItem.size && 
-                  item.color === guestItem.color
+                  String(item.size || '').trim() === normGuestSize && 
+                  String(item.color || '').trim() === normGuestColor
         );
         
         if (existingIndex > -1) {
@@ -346,6 +394,7 @@ router.post('/merge', async (req, res) => {
         }
       }
       
+      userCart.items = consolidateCartItems(userCart.items);
       await userCart.save();
       await Cart.deleteOne({ sessionId });
     } else {

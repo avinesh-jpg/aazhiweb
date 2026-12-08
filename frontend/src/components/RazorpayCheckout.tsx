@@ -55,6 +55,7 @@ const RazorpayCheckout = ({ amount, onCreateOrder, onSuccess, onFailure }: Razor
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: amount,
+          orderId: orderId,
           receipt: `order_${orderId}`
         })
       });

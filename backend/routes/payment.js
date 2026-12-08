@@ -17,12 +17,31 @@ const razorpay = new Razorpay({
 // Create Razorpay Order
 router.post('/create-order', async (req, res) => {
   try {
-    const { amount, currency = 'INR', receipt } = req.body;
+    const { amount, currency = 'INR', receipt, orderId: bodyOrderId } = req.body;
     
-    console.log('Creating Razorpay order:', { amount, receipt });
+    // Always derive authoritative amount from the Order document in DB when available
+    let authoritativeAmount = Number(amount);
+    const extractedOrderId = bodyOrderId || (typeof receipt === 'string' && receipt.startsWith('order_') ? receipt.slice(6) : null);
+
+    if (extractedOrderId) {
+      const dbOrder = await Order.findById(extractedOrderId);
+      if (!dbOrder) {
+        return res.status(404).json({ success: false, error: 'Order not found' });
+      }
+      if (Number(authoritativeAmount) !== Number(dbOrder.total)) {
+        console.warn(`⚠️ Payment amount mismatch prevented! Frontend sent ₹${authoritativeAmount}, DB order ${dbOrder.orderNumber} total is ₹${dbOrder.total}. Using DB total.`);
+      }
+      authoritativeAmount = dbOrder.total;
+    }
+
+    if (!authoritativeAmount || authoritativeAmount <= 0) {
+      return res.status(400).json({ success: false, error: 'Invalid order amount' });
+    }
+
+    console.log('Creating Razorpay order:', { amount: authoritativeAmount, receipt });
     
     const options = {
-      amount: Math.round(amount * 100), // Convert to paise and ensure integer
+      amount: Math.round(authoritativeAmount * 100), // Convert to paise and ensure integer
       currency: currency,
       receipt: receipt,
       payment_capture: 1
@@ -81,6 +100,21 @@ router.post('/verify-payment', async (req, res) => {
           success: false,
           message: 'Order not found'
         });
+      }
+
+      // Verify that the Razorpay order amount matches the Order total in DB
+      try {
+        const razorpayOrder = await razorpay.orders.fetch(razorpay_order_id);
+        const expectedPaise = Math.round(Number(order.total) * 100);
+        if (razorpayOrder && Number(razorpayOrder.amount) !== expectedPaise) {
+          console.error(`❌ Payment amount mismatch on verify for order ${order.orderNumber}: paid ${razorpayOrder.amount} paise, expected ${expectedPaise} paise`);
+          return res.status(400).json({
+            success: false,
+            message: `Payment amount mismatch (paid ₹${razorpayOrder.amount / 100}, expected ₹${order.total}). Please contact support.`
+          });
+        }
+      } catch (fetchErr) {
+        console.warn('Could not fetch Razorpay order for amount cross-check:', fetchErr.message);
       }
       
       const wasAlreadyPaid = order.paymentStatus === 'paid';

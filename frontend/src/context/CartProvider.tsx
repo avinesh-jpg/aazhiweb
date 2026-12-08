@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { CartContext } from './CartContext';
 import { CartItem, CartContextType } from './types';
 
@@ -20,6 +20,7 @@ const getToken = () => {
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const inFlightAddsRef = useRef<Set<string>>(new Set());
   const sessionId = getSessionId();
 
   const getHeaders = useCallback(() => {
@@ -79,8 +80,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [fetchCart]);
 
   const addToCart = async (productId: number, quantity: number = 1, size: string = '', color: string = '', colorImage: string = '') => {
+    const normSize = (size || '').trim();
+    const normColor = (color || '').trim();
+    const lockKey = `${Number(productId)}_${normSize}_${normColor}`;
+
+    if (inFlightAddsRef.current.has(lockKey)) {
+      console.log('Duplicate rapid addToCart ignored for:', lockKey);
+      return true;
+    }
+
+    inFlightAddsRef.current.add(lockKey);
     try {
-      console.log('Adding to cart:', { productId, quantity, size, color, colorImage });
+      console.log('Adding to cart:', { productId, quantity, size: normSize, color: normColor, colorImage });
       
       const response = await fetch(`${API_URL}/cart/add`, {
         method: 'POST',
@@ -88,8 +99,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify({ 
           productId: Number(productId), 
           quantity: Number(quantity), 
-          size: size || '', 
-          color: color || '',
+          size: normSize, 
+          color: normColor,
           colorImage: colorImage || ''
         })
       });
@@ -112,6 +123,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error) {
       console.error('Failed to add to cart:', error);
       return false;
+    } finally {
+      inFlightAddsRef.current.delete(lockKey);
     }
   };
 
