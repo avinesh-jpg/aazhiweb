@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import HeroSlideshow from "@/components/HeroSlideshow";
+import ChristmasOfferBanner from "@/components/ChristmasOfferBanner";
 import FeatureStrip from "@/components/FeatureStrip";
 import ShopByCollections from "@/components/ShopByCollections";
 import Bestsellers from "@/components/Bestsellers";
@@ -44,6 +45,7 @@ const Index = () => {
         <Navbar />
         <main>
           <HeroSlideshow />
+          <ChristmasOfferBanner />
           <FeatureStrip />
           <ShopByCollections />
           <Bestsellers />

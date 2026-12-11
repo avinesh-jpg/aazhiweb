@@ -42,6 +42,7 @@ const Cart = () => {
     discount: number;
   }
   const [couponTiers, setCouponTiers] = useState<CouponTier[]>([]);
+  const [ladderTitle, setLadderTitle] = useState<string>('🎄 Christmas Coupon Ladder');
   const [showTiersModal, setShowTiersModal] = useState(false);
   const hasTrackedViewCart = useRef(false);
 
@@ -56,6 +57,11 @@ const Cart = () => {
             freeShippingThreshold: data.settings.freeShippingThreshold,
             standardShippingRate: data.settings.standardShippingRate
           });
+        }
+        const festRes = await fetch(`${API_URL}/festival`);
+        const festData = await festRes.json();
+        if (festData.success && festData.offer) {
+          setLadderTitle(festData.offer.isActive && festData.offer.cartLadderTitle ? festData.offer.cartLadderTitle : 'Coupon Ladder');
         }
       } catch (err) {
         console.error("Error fetching shipping settings:", err);
@@ -157,7 +163,9 @@ const total = subtotal + shipping;
     if (couponTiers.length === 0) return null;
     
     const nextLocked = couponTiers.find(tier => subtotal < tier.threshold);
-    const unlockedTiers = [...couponTiers].reverse().filter(tier => subtotal >= tier.threshold);
+    const unlockedTiers = [...couponTiers]
+      .filter(tier => subtotal >= tier.threshold)
+      .sort((a, b) => b.discount - a.discount);
     const bestUnlocked = unlockedTiers[0] || null;
     const maxThreshold = couponTiers[couponTiers.length - 1].threshold;
     
@@ -173,7 +181,7 @@ const total = subtotal + shipping;
         maxThreshold
       };
     } else {
-      const highestTier = couponTiers[couponTiers.length - 1];
+      const highestTier = bestUnlocked || couponTiers[couponTiers.length - 1];
       return {
         isMaxed: true,
         nextTier: null,
@@ -516,7 +524,7 @@ const total = subtotal + shipping;
                   {couponState && (
                     <div className="bg-[#fcfaff]/80 border border-purple-100 rounded-xl p-4 shadow-sm">
                       <div className="flex justify-between text-xs font-semibold text-[#1e1b4b] uppercase tracking-wider mb-1">
-                        <span>Launch Coupon Ladder</span>
+                        <span>{ladderTitle}</span>
                         <span>Rs. {couponState.maxThreshold.toLocaleString()}</span>
                       </div>
                       
@@ -544,7 +552,7 @@ const total = subtotal + shipping;
                         onClick={() => setShowTiersModal(true)}
                         className="text-xs text-purple-600 hover:text-purple-800 hover:underline mt-2 font-medium block text-left"
                       >
-                        View all launch coupon tiers
+                        View all festive coupon tiers
                       </button>
                     </div>
                   )}

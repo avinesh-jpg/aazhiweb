@@ -4,12 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Package, Users, ShoppingBag, DollarSign, TrendingUp, 
   Eye, Edit, Trash2, Plus, LogOut, X, List, Truck, Gift, FileText, AlertTriangle,
-  Search, RefreshCw, ChevronLeft, ChevronRight, Clock, Flame, Laptop, History
+  Search, RefreshCw, ChevronLeft, ChevronRight, Clock, Flame, Laptop, History, Sparkles
 } from 'lucide-react';
 import { getDeviceName, setDeviceName as saveDeviceName, hasPromptedDeviceName, markDevicePrompted } from '@/utils/deviceHelper';
 import ProductModal from '@/components/Admin/ProductModal';
 import SubcategoryManager from '@/components/Admin/SubcategoryManager';
 import ShippingSettings from '@/components/Admin/ShippingSettings';
+import FestivalOfferManager from '@/components/Admin/FestivalOfferManager';
 import ComboManager from '@/components/Admin/ComboManager';
 import BlogManager from '@/components/Admin/BlogManager';
 import StockManagerModal from '@/components/Admin/StockManagerModal';
@@ -26,7 +27,7 @@ const AdminDashboard = () => {
   const [allOrders, setAllOrders] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'orders' | 'products' | 'users' | 'subcategories' | 'shipping' | 'combos' | 'blogs' | 'inventory' | 'analytics' | 'stock-activity'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'orders' | 'products' | 'users' | 'subcategories' | 'shipping' | 'festival' | 'combos' | 'blogs' | 'inventory' | 'analytics' | 'stock-activity'>('dashboard');
   const [loading, setLoading] = useState(true);
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
@@ -588,6 +589,15 @@ const filteredProducts = currentProductList.filter((product: any) => {
           >
             <Truck size={18} />
             Shipping
+          </button>
+          <button
+            onClick={() => setActiveTab('festival')}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'festival' ? 'bg-primary text-white' : 'hover:bg-gray-100'
+            }`}
+          >
+            <Sparkles size={18} />
+            Festival & Coupons
           </button>
 
           {/*
@@ -1334,6 +1344,14 @@ const filteredProducts = currentProductList.filter((product: any) => {
           <div>
             <h1 className="text-2xl font-bold mb-6">Shipping Settings</h1>
             <ShippingSettings />
+          </div>
+        )}
+
+        {/* Festival & Coupons Tab */}
+        {activeTab === 'festival' && (
+          <div>
+            <h1 className="text-2xl font-bold mb-6">Festival Offers & Coupons</h1>
+            <FestivalOfferManager />
           </div>
         )}
 
