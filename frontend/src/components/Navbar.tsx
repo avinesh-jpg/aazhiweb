@@ -5,7 +5,7 @@ import { Search, User, ShoppingBag, Menu, X, ChevronDown, LogOut, Package, Spark
 import { useCart } from '@/context/useCart';
 import EmailOTPLogin from './EmailOTPLogin';
 import SearchModal from './SearchModal';
-import logo from '@/assets/logo.png';
+import logo from '@/assets/Christmas_logo.png';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const Navbar = () => {

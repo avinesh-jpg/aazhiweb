@@ -16,11 +16,11 @@ const seedDefaults = async () => {
   }
 };
 
-// Get coupon tiers (excludes default LAUNCH100 from festive/offer display)
+// Get coupon tiers
 router.get('/tiers', async (req, res) => {
   try {
     await seedDefaults();
-    const coupons = await Coupon.find({ isActive: true, code: { $ne: 'LAUNCH100' } }).sort({ threshold: 1 });
+    const coupons = await Coupon.find({ isActive: true }).sort({ threshold: 1 });
     res.json({ success: true, tiers: coupons });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
