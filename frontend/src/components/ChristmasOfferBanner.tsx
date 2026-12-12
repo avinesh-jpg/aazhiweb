@@ -13,6 +13,8 @@ interface ExtraSlide {
   tagText: string;
   ctaText: string;
   ctaLink: string;
+  image?: string;
+  bgClass?: string;
 }
 
 interface FestivalOfferConfig {
@@ -24,6 +26,8 @@ interface FestivalOfferConfig {
   subtitle: string;
   ctaText: string;
   ctaLink: string;
+  bannerImage?: string;
+  bannerBg?: string;
   endDate: string;
   extraSlides?: ExtraSlide[];
 }
@@ -46,7 +50,8 @@ const DEFAULT_OFFER: FestivalOfferConfig = {
   endDate: '2026-12-25T23:59:59+05:30',
 };
 
-const WEBSITE_BANNER_GRADIENT = 'from-purple-600 via-purple-500 to-blue-500 border-purple-300/40';
+const WEBSITE_BANNER_GRADIENT = 'from-[#D6001C] via-[#B30017] to-[#800010] border-[#FF8091]/40';   
+{/* default colour    from-purple-600 via-purple-500 to-blue-500 border-purple-300/40*/}
 
 const getTimeLeft = (endDateStr: string) => {
   const endMs = new Date(endDateStr).getTime();
@@ -110,6 +115,8 @@ const ChristmasOfferBanner = () => {
       ctaText: 'Shop 5 for ₹999',
       ctaLink: '/category/collection/UniSex?subcategory=Sleeveless%20Shorts%20Sets',
       tagText: 'Auto-Applied in Cart • Mix & Match',
+      image: '',
+      bgClass: 'from-purple-600 via-purple-500 to-blue-500',
     },
     {
       badge: 'New Arrivals',
@@ -119,6 +126,8 @@ const ChristmasOfferBanner = () => {
       ctaText: 'Explore Boys Collection',
       ctaLink: '/category/collection/Boys',
       tagText: 'Fresh Stock • 0Y to 12Y',
+      image: '',
+      bgClass: 'from-indigo-900 via-purple-800 to-blue-700',
     },
   ];
 
@@ -135,6 +144,8 @@ const ChristmasOfferBanner = () => {
       ctaText: offer.ctaText,
       ctaLink: offer.ctaLink || '/',
       tagText: '',
+      image: offer.bannerImage || '',
+      bgClass: offer.bannerBg || 'from-red-700 via-rose-600 to-red-800',
     },
     ...extraSlides.map((s, idx) => ({
       id: `extra-${idx}`,
@@ -146,6 +157,8 @@ const ChristmasOfferBanner = () => {
       ctaText: s.ctaText,
       ctaLink: s.ctaLink || '/',
       tagText: s.tagText,
+      image: s.image || '',
+      bgClass: s.bgClass || (idx % 2 === 0 ? 'from-purple-600 via-purple-500 to-blue-500' : 'from-indigo-900 via-purple-800 to-blue-700'),
     })),
   ];
 
@@ -166,29 +179,26 @@ const ChristmasOfferBanner = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const bgGradient = WEBSITE_BANNER_GRADIENT;
-
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-6">
       <div
-        className={`max-w-7xl mx-auto relative overflow-hidden rounded-2xl bg-gradient-to-r ${bgGradient} border shadow-xl`}
+        className="max-w-7xl mx-auto relative overflow-hidden rounded-2xl border border-white/20 shadow-xl"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        {/* Subtle website-themed glow */}
-        <div className="absolute -top-24 -left-24 w-64 h-64 bg-purple-300/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-blue-300/20 rounded-full blur-3xl pointer-events-none" />
-
         {/* Sliding Carousel Track */}
         <div className="overflow-hidden relative z-10">
           <div
             className="flex transition-transform duration-500 ease-in-out"
             style={{ transform: `translateX(-${activeSlide * 100}%)` }}
           >
-            {promoSlides.map((slide) => (
+            {promoSlides.map((slide) => {
+              const isHexBg = slide.bgClass?.trim().startsWith('#');
+              return (
               <div
                 key={slide.id}
-                className="w-full flex-shrink-0 px-10 sm:px-14 py-6 sm:py-8 lg:py-9 flex flex-col lg:flex-row items-center justify-between gap-6"
+                className={`w-full flex-shrink-0 relative ${isHexBg ? '' : `bg-gradient-to-r ${slide.bgClass}`} px-10 sm:px-14 py-6 sm:py-8 lg:py-9 flex flex-col lg:flex-row items-center justify-between gap-6`}
+                style={isHexBg ? { background: `linear-gradient(135deg, ${slide.bgClass}, ${slide.bgClass}cc)` } : undefined}
               >
                 {/* Left: Offer Headline */}
                 <div className="text-center lg:text-left space-y-2 max-w-xl">
@@ -205,41 +215,55 @@ const ChristmasOfferBanner = () => {
                   <p className="text-sm sm:text-base text-white/90">{slide.subtitle}</p>
                 </div>
 
-                {/* Middle: Coupons (Slide 1) OR Highlight Pill (Other Slides) */}
-                {slide.showCouponsAndTimer ? (
-                  coupons.length > 0 ? (
-                    <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full lg:w-auto justify-center">
-                      {coupons.map((c) => (
-                        <button
-                          key={c.code}
-                          type="button"
-                          onClick={() => handleCopy(c.code)}
-                          className="group flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-dashed border-white/50 transition-all text-left backdrop-blur-sm"
-                        >
-                          <div>
-                            <div className="flex items-center gap-1.5 text-xs text-white/90 font-medium">
-                              <Gift className="w-3.5 h-3.5 text-amber-200" />
-                              Orders ₹{c.threshold.toLocaleString()}+
+                {/* Middle: Product/Offer Image + Coupons (Slide 1) OR Highlight Pill */}
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                  {slide.image && (
+                    <img
+                      src={slide.image}
+                      alt={slide.badge}
+                      className="w-32 h-32 sm:w-36 sm:h-36 object-contain rounded-xl drop-shadow-[0_8px_18px_rgba(0,0,0,0.3)] flex-shrink-0"
+                    />
+                  )}
+
+                  {slide.showCouponsAndTimer ? (
+                    coupons.length > 0 ? (
+                      <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full lg:w-auto justify-center">
+                        {coupons.map((c) => (
+                          <button
+                            key={c.code}
+                            type="button"
+                            onClick={() => handleCopy(c.code)}
+                            className="group flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-dashed border-white/50 transition-all text-left backdrop-blur-sm"
+                          >
+                            <div>
+                              <div className="flex items-center gap-1.5 text-xs text-white/90 font-medium">
+                                <Gift className="w-3.5 h-3.5 text-amber-200" />
+                                Orders ₹{c.threshold.toLocaleString()}+
+                              </div>
+                              <div className="text-lg font-bold text-white tracking-wider font-mono mt-0.5">
+                                {c.code}
+                              </div>
+                              <div className="text-xs text-amber-200 font-semibold">
+                                Flat ₹{c.discount.toLocaleString()} OFF
+                              </div>
                             </div>
-                            <div className="text-lg font-bold text-white tracking-wider font-mono mt-0.5">
-                              {c.code}
-                            </div>
-                            <div className="text-xs text-amber-200 font-semibold">
-                              Flat ₹{c.discount.toLocaleString()} OFF
-                            </div>
-                          </div>
-                          <span className="p-2 rounded-lg bg-white/20 text-white group-hover:bg-white group-hover:text-purple-700 transition-colors">
-                            {copiedCode === c.code ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                          </span>
-                        </button>
-                      ))}
+                            <span className="p-2 rounded-lg bg-white/20 text-white group-hover:bg-white group-hover:text-purple-700 transition-colors">
+                              {copiedCode === c.code ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null
+                  ) : !slide.image && slide.tagText ? (
+                    <div className="px-5 py-3 rounded-xl bg-white/15 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm text-center">
+                      ✨ {slide.tagText}
                     </div>
-                  ) : null
-                ) : (
-                  <div className="px-5 py-3 rounded-xl bg-white/15 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm text-center">
-                    ✨ {slide.tagText}
-                  </div>
-                )}
+                  ) : slide.tagText ? (
+                    <div className="px-4 py-2 rounded-xl bg-white/15 border border-white/30 text-white text-xs sm:text-sm font-semibold backdrop-blur-sm text-center">
+                      ✨ {slide.tagText}
+                    </div>
+                  ) : null}
+                </div>
 
                 {/* Right: Countdown (Slide 1) & CTA */}
                 <div className="flex flex-col items-center lg:items-end gap-3">
@@ -275,7 +299,8 @@ const ChristmasOfferBanner = () => {
                   </Link>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

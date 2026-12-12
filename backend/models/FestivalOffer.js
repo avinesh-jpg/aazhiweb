@@ -18,6 +18,8 @@ const festivalOfferSchema = new mongoose.Schema({
     type: String,
     default: '/category/collection/UniSex?subcategory=Kids%20Winter%20Collections'
   },
+  bannerImage: { type: String, default: '' },
+  bannerBg: { type: String, default: 'from-red-700 via-rose-600 to-red-800' },
   endDate: { type: String, default: '2026-12-25T23:59:59+05:30' },
   announcementText: {
     type: String,
@@ -33,7 +35,9 @@ const festivalOfferSchema = new mongoose.Schema({
         subtitle: { type: String, default: '' },
         tagText: { type: String, default: '' },
         ctaText: { type: String, default: 'Shop Now' },
-        ctaLink: { type: String, default: '/' }
+        ctaLink: { type: String, default: '/' },
+        image: { type: String, default: '' },
+        bgClass: { type: String, default: 'from-purple-600 via-purple-500 to-blue-500' }
       }
     ],
     default: [
@@ -44,7 +48,9 @@ const festivalOfferSchema = new mongoose.Schema({
         subtitle: 'Mix & match across Boys and Unisex collections! Discount is automatically applied in your cart.',
         tagText: 'Auto-Applied in Cart • Mix & Match',
         ctaText: 'Shop 5 for ₹999',
-        ctaLink: '/category/collection/UniSex?subcategory=Sleeveless%20Shorts%20Sets'
+        ctaLink: '/category/collection/UniSex?subcategory=Sleeveless%20Shorts%20Sets',
+        image: '',
+        bgClass: 'from-purple-600 via-purple-500 to-blue-500'
       },
       {
         badge: 'New Arrivals',
@@ -53,7 +59,9 @@ const festivalOfferSchema = new mongoose.Schema({
         subtitle: 'Breathable Tiruppur cotton outfits built for all-day play and comfort. Free shipping above ₹2,000!',
         tagText: 'Fresh Stock • 0Y to 12Y',
         ctaText: 'Explore Boys Collection',
-        ctaLink: '/category/collection/Boys'
+        ctaLink: '/category/collection/Boys',
+        image: '',
+        bgClass: 'from-indigo-900 via-purple-800 to-blue-700'
       }
     ]
   },

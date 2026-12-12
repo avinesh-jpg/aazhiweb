@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, Save, Plus, Trash2, Gift, Power, Calendar } from 'lucide-react';
+import { Sparkles, Save, Plus, Trash2, Gift, Power, Calendar, Upload, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -12,6 +12,8 @@ interface ExtraSlide {
   tagText: string;
   ctaText: string;
   ctaLink: string;
+  image?: string;
+  bgClass?: string;
 }
 
 interface FestivalOfferState {
@@ -23,11 +25,22 @@ interface FestivalOfferState {
   subtitle: string;
   ctaText: string;
   ctaLink: string;
+  bannerImage: string;
+  bannerBg: string;
   endDate: string;
   announcementText: string;
   cartLadderTitle: string;
   extraSlides: ExtraSlide[];
 }
+
+const BANNER_COLOR_OPTIONS = [
+  { label: '🎄 Festive Red', value: 'from-red-700 via-rose-600 to-red-800' },
+  { label: '💜 Aazhi Purple-Blue', value: 'from-purple-600 via-purple-500 to-blue-500' },
+  { label: '🌌 Deep Indigo', value: 'from-indigo-900 via-purple-800 to-blue-700' },
+  { label: '🌲 Emerald Green', value: 'from-emerald-700 via-teal-600 to-emerald-800' },
+  { label: '✨ Warm Gold & Amber', value: 'from-amber-600 via-orange-600 to-rose-600' },
+  { label: '🖤 Luxury Dark', value: 'from-slate-900 via-purple-950 to-slate-900' },
+];
 
 interface CouponItem {
   _id: string;
@@ -55,6 +68,8 @@ const FestivalOfferManager = () => {
     subtitle: 'Tap a code below to copy and apply at checkout. Plus enjoy FREE Shipping on orders above ₹2,000!',
     ctaText: 'Shop Christmas & Winter',
     ctaLink: '/category/collection/UniSex?subcategory=Kids%20Winter%20Collections',
+    bannerImage: '',
+    bannerBg: 'from-red-700 via-rose-600 to-red-800',
     endDate: '2026-12-25T23:59:59+05:30',
     announcementText: '🎄 CHRISTMAS SALE: CODE XMAS100 (₹100 OFF ₹1,499+) • XMAS200 (₹200 OFF ₹2,499+)',
     cartLadderTitle: '🎄 Christmas Coupon Ladder',
@@ -67,6 +82,8 @@ const FestivalOfferManager = () => {
         tagText: 'Auto-Applied in Cart • Mix & Match',
         ctaText: 'Shop 5 for ₹999',
         ctaLink: '/category/collection/UniSex?subcategory=Sleeveless%20Shorts%20Sets',
+        image: '',
+        bgClass: 'from-purple-600 via-purple-500 to-blue-500',
       },
       {
         badge: 'New Arrivals',
@@ -76,6 +93,8 @@ const FestivalOfferManager = () => {
         tagText: 'Fresh Stock • 0Y to 12Y',
         ctaText: 'Explore Boys Collection',
         ctaLink: '/category/collection/Boys',
+        image: '',
+        bgClass: 'from-indigo-900 via-purple-800 to-blue-700',
       },
     ],
   });
@@ -85,6 +104,32 @@ const FestivalOfferManager = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [addingCoupon, setAddingCoupon] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
+
+  const handleImageUpload = async (file: File, onUploaded: (url: string) => void, targetKey: string) => {
+    setUploadingTarget(targetKey);
+    const formData = new FormData();
+    formData.append('image', file);
+    try {
+      const token = localStorage.getItem('admin_token');
+      const res = await fetch(`${API_URL}/upload/image`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success && data.url) {
+        onUploaded(data.url);
+        toast.success('Image uploaded!');
+      } else {
+        toast.error(data.message || 'Upload failed');
+      }
+    } catch {
+      toast.error('Failed to upload image');
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem('admin_token');
@@ -354,6 +399,69 @@ const FestivalOfferManager = () => {
               className="w-full px-3 py-2 border rounded-lg"
             />
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Slide 1 Background Color / Code</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={offer.bannerBg?.startsWith('#') ? offer.bannerBg : '#b91c1c'}
+                onChange={(e) => setOffer({ ...offer, bannerBg: e.target.value })}
+                className="w-10 h-10 p-1 border rounded-lg cursor-pointer bg-white flex-shrink-0"
+                title="Pick custom color"
+              />
+              <input
+                type="text"
+                value={offer.bannerBg || ''}
+                onChange={(e) => setOffer({ ...offer, bannerBg: e.target.value })}
+                placeholder="#b91c1c or gradient"
+                className="w-28 px-2.5 py-2 border rounded-lg text-sm font-mono bg-white"
+              />
+              <select
+                value={BANNER_COLOR_OPTIONS.some((o) => o.value === offer.bannerBg) ? offer.bannerBg : ''}
+                onChange={(e) => {
+                  if (e.target.value) setOffer({ ...offer, bannerBg: e.target.value });
+                }}
+                className="flex-1 px-2.5 py-2 border rounded-lg bg-white text-sm"
+              >
+                <option value="">Presets...</option>
+                {BANNER_COLOR_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Slide 1 Middle Image</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={offer.bannerImage || ''}
+                onChange={(e) => setOffer({ ...offer, bannerImage: e.target.value })}
+                className="flex-1 px-3 py-2 border rounded-lg text-sm"
+                placeholder="Paste URL or click Upload"
+              />
+              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 text-xs font-semibold flex-shrink-0">
+                {uploadingTarget === 'slide1' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                Upload
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleImageUpload(f, (url) => setOffer((prev) => ({ ...prev, bannerImage: url })), 'slide1');
+                  }}
+                />
+              </label>
+              {offer.bannerImage && (
+                <img src={offer.bannerImage} alt="Preview" className="w-10 h-10 object-contain rounded border bg-gray-50 flex-shrink-0" />
+              )}
+            </div>
+          </div>
         </div>
 
         {/* EXTRA CAROUSEL SLIDES */}
@@ -380,6 +488,8 @@ const FestivalOfferManager = () => {
                       tagText: 'Limited Time Deal',
                       ctaText: 'Shop Now',
                       ctaLink: '/category/all',
+                      image: '',
+                      bgClass: 'from-purple-600 via-purple-500 to-blue-500',
                     },
                   ],
                 }))
@@ -488,6 +598,87 @@ const FestivalOfferManager = () => {
                     }}
                     className="sm:col-span-2 px-3 py-1.5 border rounded-lg bg-white text-sm"
                   />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="color"
+                      value={slide.bgClass?.startsWith('#') ? slide.bgClass : '#7c3aed'}
+                      onChange={(e) => {
+                        const updated = [...offer.extraSlides];
+                        updated[idx] = { ...updated[idx], bgClass: e.target.value };
+                        setOffer({ ...offer, extraSlides: updated });
+                      }}
+                      className="w-9 h-9 p-0.5 border rounded-lg cursor-pointer bg-white flex-shrink-0"
+                      title="Pick custom color"
+                    />
+                    <input
+                      type="text"
+                      placeholder="#7c3aed"
+                      value={slide.bgClass || ''}
+                      onChange={(e) => {
+                        const updated = [...offer.extraSlides];
+                        updated[idx] = { ...updated[idx], bgClass: e.target.value };
+                        setOffer({ ...offer, extraSlides: updated });
+                      }}
+                      className="w-24 px-2 py-1.5 border rounded-lg bg-white text-xs font-mono"
+                    />
+                    <select
+                      value={BANNER_COLOR_OPTIONS.some((o) => o.value === slide.bgClass) ? slide.bgClass : ''}
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          const updated = [...offer.extraSlides];
+                          updated[idx] = { ...updated[idx], bgClass: e.target.value };
+                          setOffer({ ...offer, extraSlides: updated });
+                        }
+                      }}
+                      className="flex-1 px-2 py-1.5 border rounded-lg bg-white text-xs"
+                    >
+                      <option value="">Presets...</option>
+                      {BANNER_COLOR_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2 flex items-center gap-2">
+                    <input
+                      type="text"
+                      placeholder="Middle Image URL or Upload ->"
+                      value={slide.image || ''}
+                      onChange={(e) => {
+                        const updated = [...offer.extraSlides];
+                        updated[idx] = { ...updated[idx], image: e.target.value };
+                        setOffer({ ...offer, extraSlides: updated });
+                      }}
+                      className="flex-1 px-3 py-1.5 border rounded-lg bg-white text-sm"
+                    />
+                    <label className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-600 text-white hover:bg-purple-700 text-xs font-semibold flex-shrink-0">
+                      {uploadingTarget === `slide-${idx}` ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                      Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            handleImageUpload(
+                              f,
+                              (url) => {
+                                const updated = [...offer.extraSlides];
+                                updated[idx] = { ...updated[idx], image: url };
+                                setOffer((prev) => ({ ...prev, extraSlides: updated }));
+                              },
+                              `slide-${idx}`
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                    {slide.image && (
+                      <img src={slide.image} alt="Preview" className="w-9 h-9 object-contain rounded border bg-white flex-shrink-0" />
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

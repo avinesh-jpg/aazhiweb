@@ -29,6 +29,8 @@ router.put('/', authAdmin, async (req, res) => {
       'subtitle',
       'ctaText',
       'ctaLink',
+      'bannerImage',
+      'bannerBg',
       'endDate',
       'announcementText',
       'cartLadderTitle',
