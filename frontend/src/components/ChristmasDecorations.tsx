@@ -22,9 +22,10 @@ const SNOWFLAKES = [
 
 const ChristmasDecorations = () => {
   const { pathname } = useLocation();
+  const isChristmasPage = decodeURIComponent(pathname).toLowerCase().includes('christmas');
 
-  // Show snowfall on the home page only
-  if (pathname !== '/') return null;
+  // Show snowfall on the home page and Christmas subcategory/collection pages
+  if (pathname !== '/' && !isChristmasPage) return null;
 
   return (
     <>
