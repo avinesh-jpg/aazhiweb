@@ -21,6 +21,7 @@ import couponRoutes from './routes/coupons.js';
 import festivalRoutes from './routes/festival.js';
 import combosRoutes from './routes/combo.js';
 import blogRoutes from './routes/blog.js';
+import recommendationRoutes from './routes/recommendations.js';
 import seoRoutes from './routes/seoRoutes.js'; // ✅ NEW: SEO Routes
 import { seoMiddleware } from './middleware/seoMiddleware.js'; // ✅ NEW: SEO Middleware
 import Product from './models/Product.js';
@@ -296,6 +297,7 @@ app.use('/api/coupons', couponRoutes);
 app.use('/api/festival', festivalRoutes);
 app.use('/api/combos', combosRoutes);
 app.use('/api/blog', blogRoutes);
+app.use('/api/recommendations', recommendationRoutes);
 
 // Debug route - list all endpoints
 app.get('/api/debug-routes', (req, res) => {

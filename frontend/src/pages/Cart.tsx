@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import BackToTop from "@/components/BackToTop";
+import CartRecommendations from "@/components/CartRecommendations";
 import { toast } from "sonner";
 import { trackEvent } from '../utils/analytics';
 import { calculateSleevelessCombo } from "@/utils/comboOffers";
@@ -621,6 +622,7 @@ const total = subtotal + shipping;
               </div>
             </div>
           )}
+          <CartRecommendations cartItems={cartItems} />
         </div>
       </main>
       <Footer />
