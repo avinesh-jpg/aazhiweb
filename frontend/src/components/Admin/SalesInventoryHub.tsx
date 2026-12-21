@@ -21,7 +21,7 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
   const [activeFilter, setActiveFilter] = useState<'bestsellers' | 'slowmovers' | 'all' | 'lowstock' | 'outofstock'>('bestsellers');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [timeRange, setTimeRange] = useState<'all' | '30d' | '7d' | 'custom'>('all');
+  const [timeRange, setTimeRange] = useState<'all' | 'this_month' | '7d' | 'custom'>('all');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
 
@@ -138,7 +138,7 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
             className="text-xs px-3 py-2 bg-white border border-gray-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary font-medium"
           >
             <option value="all">📅 All Time Sales</option>
-            <option value="30d">🗓️ Last 30 Days</option>
+            <option value="this_month">🗓️ This Month</option>
             <option value="7d">⚡ Last 7 Days</option>
             <option value="custom">📆 Custom Calendar / Date Range</option>
           </select>
@@ -208,7 +208,7 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
               <p className="text-[11px] text-emerald-800 font-medium mt-0.5 truncate" title={summary.totalShippingCollected ? `Includes ₹${summary.totalShippingCollected.toLocaleString()} shipping` : undefined}>
                 {summary.totalShippingCollected 
                   ? `Incl. ₹${summary.totalShippingCollected.toLocaleString()} shipping`
-                  : (timeRange === 'all' ? 'All-time gross sales' : timeRange === '30d' ? 'Last 30 days revenue' : timeRange === '7d' ? 'Last 7 days revenue' : (startDate && endDate ? `${startDate} to ${endDate} sales` : 'Custom date range sales'))}
+                  : (timeRange === 'all' ? 'All-time gross sales' : timeRange === 'this_month' ? 'This month revenue' : timeRange === '7d' ? 'Last 7 days revenue' : (startDate && endDate ? `${startDate} to ${endDate} sales` : 'Custom date range sales'))}
               </p>
             </div>
           </div>

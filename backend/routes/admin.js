@@ -999,17 +999,20 @@ router.get('/inventory/stock-ledger', authAdmin, async (req, res) => {
 // Get Inventory & Sales Analytics
 router.get('/inventory/analytics', authAdmin, async (req, res) => {
   try {
-    const { timeRange, startDate, endDate } = req.query; // 'all', '30d', '7d', 'custom'
+    const { timeRange, startDate, endDate } = req.query; // 'all', 'this_month', '7d', 'custom'
 
     let orderDateFilter = {};
     if (timeRange === '7d') {
       const d = new Date();
       d.setDate(d.getDate() - 7);
       orderDateFilter = { createdAt: { $gte: d } };
-    } else if (timeRange === '30d') {
-      const d = new Date();
-      d.setDate(d.getDate() - 30);
-      orderDateFilter = { createdAt: { $gte: d } };
+    } else if (timeRange === 'this_month') {
+      const istOffsetMs = 5.5 * 60 * 60 * 1000;
+      const istNow = new Date(Date.now() + istOffsetMs);
+      const startOfMonth = new Date(
+        Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), 1, 0, 0, 0, 0) - istOffsetMs
+      );
+      orderDateFilter = { createdAt: { $gte: startOfMonth } };
     } else if (timeRange === 'custom') {
       const dateQuery = {};
       if (startDate) {
