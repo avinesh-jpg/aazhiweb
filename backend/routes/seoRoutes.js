@@ -26,20 +26,22 @@ const escapeURL = (url) => {
 router.get('/sitemap.xml', async (req, res) => {
   try {
     const baseUrl = process.env.BASE_URL || 'https://theaazhi.com';
-    const products = await Product.find({});
+    const activeFilter = { isDeleted: { $ne: true }, inStock: { $ne: false } };
+    const products = await Product.find(activeFilter).lean();
     
-    // Static pages
+    // Static pages (matching frontend routes in App.tsx)
     const staticPages = [
       { url: '/', priority: '1.0', changefreq: 'daily' },
       { url: '/about', priority: '0.8', changefreq: 'monthly' },
-      { url: '/contact', priority: '0.8', changefreq: 'monthly' },
-      { url: '/blog', priority: '0.7', changefreq: 'weekly' },
-      { url: '/shipping', priority: '0.6', changefreq: 'monthly' },
-      { url: '/returns', priority: '0.6', changefreq: 'monthly' }
+      { url: '/contact-us', priority: '0.8', changefreq: 'monthly' },
+      { url: '/blogs', priority: '0.7', changefreq: 'weekly' },
+      { url: '/combos', priority: '0.8', changefreq: 'weekly' },
+      { url: '/shipping-policy', priority: '0.6', changefreq: 'monthly' },
+      { url: '/return-policy', priority: '0.6', changefreq: 'monthly' }
     ];
     
-    // Get all unique categories
-    const categories = await Product.distinct('category');
+    // Get all unique active categories
+    const categories = await Product.distinct('category', activeFilter);
     
     let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -56,11 +58,11 @@ router.get('/sitemap.xml', async (req, res) => {
     });
     
     // Category pages
-    categories.forEach((category) => {
-      const escapedCategory = escapeXML(category);
+    categories.filter(Boolean).forEach((category) => {
+      const categorySlug = encodeURIComponent(category.toLowerCase().replace(/ /g, '-'));
       sitemap += `
   <url>
-    <loc>${baseUrl}/category/${escapedCategory.toLowerCase().replace(/ /g, '-')}</loc>
+    <loc>${baseUrl}/collections/${categorySlug}</loc>
     <priority>0.9</priority>
     <changefreq>weekly</changefreq>
   </url>`;
@@ -70,12 +72,15 @@ router.get('/sitemap.xml', async (req, res) => {
     products.forEach(product => {
       // ✅ Escape product name for XML
       const escapedName = escapeXML(product.name);
-      const escapedImage = escapeURL(product.image || '');
+      const categorySlug = encodeURIComponent((product.category || 'collection').toLowerCase().replace(/ /g, '-'));
+      const productPath = product.slug
+        ? `/collections/${categorySlug}/products/${encodeURIComponent(product.slug)}`
+        : `/product/${product.productId || product._id}`;
       
       sitemap += `
   <url>
-    <loc>${baseUrl}/product/${product._id}</loc>
-    <lastmod>${new Date(product.updatedAt).toISOString()}</lastmod>
+    <loc>${baseUrl}${productPath}</loc>
+    <lastmod>${new Date(product.updatedAt || Date.now()).toISOString()}</lastmod>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>`;
       

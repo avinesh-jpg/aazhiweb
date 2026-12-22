@@ -31,13 +31,13 @@ const Index = () => {
         <meta property="og:title" content={SEOUtils.getHomeTitle()} />
         <meta property="og:description" content={SEOUtils.getHomeDescription()} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://aazhi.com" />
+        <meta property="og:url" content="https://theaazhi.com" />
         
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={SEOUtils.getHomeTitle()} />
         <meta name="twitter:description" content={SEOUtils.getHomeDescription()} />
         
-        <link rel="canonical" href="https://aazhi.com" />
+        <link rel="canonical" href="https://theaazhi.com" />
       </Helmet>
 
       <div className="min-h-screen bg-background">
