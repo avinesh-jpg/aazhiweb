@@ -117,6 +117,19 @@ const getSizeChartInfo = (subcategory: string | undefined): { src: string; alt: 
     };
   }
 
+  if (
+    lower.includes('kids t shirt and full pant set') ||
+    lower.includes('kids t-shirt and full pant set') ||
+    lower.includes('kids-t-shirt-and-full-pant-set') ||
+    lower.includes('kids tshirt and full pant set')
+  ) {
+    return {
+      src: '/kids_tshirt_full_pant_set_sizechart.png',
+      alt: 'Kids T Shirt And Full Pant Set Size Chart',
+      isFullWidth: true
+    };
+  }
+
   if (lower.includes('sleeveless frocks')) {
     return {
       src: '/girls_frock_sizechart.png',
