@@ -1014,14 +1014,26 @@ router.get('/inventory/analytics', authAdmin, async (req, res) => {
       );
       orderDateFilter = { createdAt: { $gte: startOfMonth } };
     } else if (timeRange === 'custom') {
+      const istOffsetMs = 5.5 * 60 * 60 * 1000;
+      const parseIstDate = (dateStr, endOfDay = false) => {
+        const parts = String(dateStr).split('-').map(Number);
+        if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+          const [y, m, d] = parts;
+          return new Date(
+            Date.UTC(y, m - 1, d, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0) - istOffsetMs
+          );
+        }
+        const fallback = new Date(dateStr);
+        if (endOfDay) fallback.setHours(23, 59, 59, 999);
+        return fallback;
+      };
+
       const dateQuery = {};
       if (startDate) {
-        dateQuery.$gte = new Date(startDate);
+        dateQuery.$gte = parseIstDate(startDate, false);
       }
       if (endDate) {
-        const end = new Date(endDate);
-        end.setHours(23, 59, 59, 999);
-        dateQuery.$lte = end;
+        dateQuery.$lte = parseIstDate(endDate, true);
       }
       if (Object.keys(dateQuery).length > 0) {
         orderDateFilter = { createdAt: dateQuery };
