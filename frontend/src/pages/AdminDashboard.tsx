@@ -39,6 +39,9 @@ const AdminDashboard = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [orderDateRange, setOrderDateRange] = useState<'all' | 'this_month' | '7d' | 'custom'>('all');
+  const [orderStartDate, setOrderStartDate] = useState<string>('');
+  const [orderEndDate, setOrderEndDate] = useState<string>('');
   const [productSearchQuery, setProductSearchQuery] = useState<string>('');
   const [productCategoryFilter, setProductCategoryFilter] = useState<string>('all');
   const [productSizeFilter, setProductSizeFilter] = useState<string>('all');
@@ -433,6 +436,28 @@ const AdminDashboard = () => {
   };
 
   const filteredOrders = allOrders.filter((order: any) => {
+    if (orderDateRange !== 'all') {
+      const orderMs = new Date(order.createdAt).getTime();
+      const istOffsetMs = 5.5 * 60 * 60 * 1000;
+      if (orderDateRange === '7d') {
+        if (orderMs < Date.now() - 7 * 24 * 60 * 60 * 1000) return false;
+      } else if (orderDateRange === 'this_month') {
+        const istNow = new Date(Date.now() + istOffsetMs);
+        const startOfMonthMs = Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), 1, 0, 0, 0, 0) - istOffsetMs;
+        if (orderMs < startOfMonthMs) return false;
+      } else if (orderDateRange === 'custom') {
+        if (orderStartDate) {
+          const [y, m, d] = orderStartDate.split('-').map(Number);
+          const startMs = Date.UTC(y, m - 1, d, 0, 0, 0, 0) - istOffsetMs;
+          if (orderMs < startMs) return false;
+        }
+        if (orderEndDate) {
+          const [y, m, d] = orderEndDate.split('-').map(Number);
+          const endMs = Date.UTC(y, m - 1, d, 23, 59, 59, 999) - istOffsetMs;
+          if (orderMs > endMs) return false;
+        }
+      }
+    }
     if (statusFilter !== 'all' && (order.status || '').toLowerCase() !== statusFilter.toLowerCase()) {
       return false;
     }
@@ -456,7 +481,12 @@ const AdminDashboard = () => {
   // Reset pagination to page 1 whenever order filters change
   useEffect(() => {
     setOrderPage(1);
-  }, [statusFilter, paymentFilter, searchQuery]);
+  }, [statusFilter, paymentFilter, searchQuery, orderDateRange, orderStartDate, orderEndDate]);
+
+  const totalPurchasedProducts = filteredOrders.reduce((sum: number, order: any) => {
+    const itemsQty = (order.items || []).reduce((s: number, item: any) => s + (Number(item?.quantity) || 1), 0);
+    return sum + itemsQty;
+  }, 0);
 
   // Orders Pagination calculations
   const totalOrderPages = Math.max(1, Math.ceil(filteredOrders.length / ordersPerPage));
@@ -781,7 +811,45 @@ const filteredProducts = currentProductList.filter((product: any) => {
                   Showing <span className="font-semibold text-gray-800">{filteredOrders.length}</span> of <span className="font-semibold text-gray-800">{allOrders.length}</span> total orders
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={orderDateRange}
+                  onChange={(e) => setOrderDateRange(e.target.value as any)}
+                  className="text-xs px-3 py-2 bg-white border border-gray-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary font-medium"
+                >
+                  <option value="all">📅 All Time</option>
+                  <option value="this_month">🗓️ This Month</option>
+                  <option value="7d">⚡ Last 7 Days</option>
+                  <option value="custom">📆 Custom Calendar / Date Range</option>
+                </select>
+
+                {orderDateRange === 'custom' && (
+                  <div className="flex items-center gap-1.5 bg-gray-50 p-1 rounded-lg border border-gray-200">
+                    <input
+                      type="date"
+                      value={orderStartDate}
+                      onChange={(e) => setOrderStartDate(e.target.value)}
+                      className="text-xs px-2 py-1 border border-gray-200 rounded bg-white focus:outline-none"
+                      title="Start date"
+                    />
+                    <span className="text-xs text-gray-400">to</span>
+                    <input
+                      type="date"
+                      value={orderEndDate}
+                      onChange={(e) => setOrderEndDate(e.target.value)}
+                      className="text-xs px-2 py-1 border border-gray-200 rounded bg-white focus:outline-none"
+                      title="End date"
+                    />
+                  </div>
+                )}
+
+                <div
+                  className="flex items-center gap-1.5 px-3 py-2 bg-purple-50 border border-purple-200 rounded-lg text-xs font-semibold text-purple-800 whitespace-nowrap"
+                  title="Total product units across currently filtered orders"
+                >
+                  <span>🛍️ {totalPurchasedProducts.toLocaleString('en-IN')} Products Purchased</span>
+                </div>
+
                 <button 
                   onClick={fetchOrders}
                   className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 border rounded-lg text-sm font-medium text-gray-700 transition-colors"
@@ -848,12 +916,15 @@ const filteredProducts = currentProductList.filter((product: any) => {
 
               {/* Clear Filter Button */}
               <div className="md:col-span-1 flex items-center justify-end">
-                {(statusFilter !== 'all' || paymentFilter !== 'all' || searchQuery.trim() !== '') ? (
+                {(statusFilter !== 'all' || paymentFilter !== 'all' || searchQuery.trim() !== '' || orderDateRange !== 'all' || orderStartDate !== '' || orderEndDate !== '') ? (
                   <button
                     onClick={() => {
                       setStatusFilter('all');
                       setPaymentFilter('all');
                       setSearchQuery('');
+                      setOrderDateRange('all');
+                      setOrderStartDate('');
+                      setOrderEndDate('');
                     }}
                     className="w-full py-2 px-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg transition-colors flex items-center justify-center gap-1"
                     title="Clear all filters"
