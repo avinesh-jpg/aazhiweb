@@ -1,0 +1,52 @@
+name: Weekly DB Backup to Google Drive
+
+on:
+  schedule:
+    # Runs every Sunday at 2:00 AM IST (Saturday 20:30 UTC)
+    - cron: '30 20 * * 6'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run MongoDB backup script
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: node backend/scripts/backup-db.mjs
+
+      - name: Zip backup folder
+        run: |
+          DATE_TAG=$(date -u +"%Y-%m-%d")
+          cd backups
+          LATEST_DIR=$(ls -td aazhi-db-* | head -n 1)
+          zip -r "aazhi-db-${DATE_TAG}.zip" "$LATEST_DIR"
+
+      - name: Install rclone
+        run: sudo apt-get update && sudo apt-get install -y rclone
+
+      - name: Configure rclone
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          mkdir -p ~/.config/rclone
+          printf "%s\n" "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+
+      - name: Upload zip to Google Drive
+        env:
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          rclone copy backups/aazhi-db-*.zip gdrive: --drive-root-folder-id "$GDRIVE_FOLDER_ID"
