@@ -847,7 +847,7 @@ const filteredProducts = currentProductList.filter((product: any) => {
                   className="flex items-center gap-1.5 px-3 py-2 bg-purple-50 border border-purple-200 rounded-lg text-xs font-semibold text-purple-800 whitespace-nowrap"
                   title="Total product units across currently filtered orders"
                 >
-                  <span>🛍️ {totalPurchasedProducts.toLocaleString('en-IN')} Products Purchased</span>
+                  <span>📦 {filteredOrders.length.toLocaleString('en-IN')} Orders • 🛍️ {totalPurchasedProducts.toLocaleString('en-IN')} Products</span>
                 </div>
 
                 <button 
