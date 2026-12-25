@@ -181,7 +181,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
       const dataToSave = {
         ...formData,
         image: mainImage,
-        sizes: sortSizes(formData.sizes),
+        sizes: sortSizes(
+          formData.sizes
+            .map(s => ({ ...s, name: (s.name || '').trim() }))
+            .filter(s => s.name !== '')
+        ),
         deviceName: getDeviceName()
       };
 
@@ -212,12 +216,20 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
   };
 
   const addSize = () => {
-    if (newSize && !formData.sizes.some(s => s.name === newSize)) {
-      setFormData({ 
-        ...formData, 
-        sizes: [...formData.sizes, { name: newSize, stock: 0 }] 
+    const trimmed = newSize.trim();
+    if (trimmed) {
+      if (!formData.sizes.some(s => s.name === trimmed)) {
+        setFormData({
+          ...formData,
+          sizes: [...formData.sizes, { name: trimmed, stock: 0 }]
+        });
+        setNewSize('');
+      }
+    } else {
+      setFormData({
+        ...formData,
+        sizes: [...formData.sizes, { name: '', stock: 0 }]
       });
-      setNewSize('');
     }
   };
 
