@@ -210,6 +210,11 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
                   ? `Incl. ₹${summary.totalShippingCollected.toLocaleString()} shipping`
                   : (timeRange === 'all' ? 'All-time gross sales' : timeRange === 'this_month' ? 'This month revenue' : timeRange === '7d' ? 'Last 7 days revenue' : (startDate && endDate ? `${startDate} to ${endDate} sales` : 'Custom date range sales'))}
               </p>
+              {(summary.totalProfit || 0) > 0 && (
+                <p className="text-[11px] text-emerald-700 font-bold mt-0.5 truncate">
+                  Est. Profit: ₹{summary.totalProfit.toLocaleString()}
+                </p>
+              )}
             </div>
           </div>
 
@@ -477,7 +482,12 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
 
                       {/* Price */}
                       <td className="px-4 py-3.5 font-bold text-gray-900">
-                        ₹{item.price?.toLocaleString()}
+                        <div>₹{item.price?.toLocaleString()}</div>
+                        {(item.purchaseRate || 0) > 0 && (
+                          <div className="text-[10px] font-medium text-gray-500 mt-0.5">
+                            Cost: ₹{item.purchaseRate.toLocaleString()}
+                          </div>
+                        )}
                       </td>
 
                       {/* Units Sold */}
@@ -495,9 +505,16 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
                       {/* Sold Amount / Revenue */}
                       <td className="px-4 py-3.5">
                         {item.revenue > 0 ? (
-                          <span className="inline-flex items-center font-bold text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/80">
-                            ₹{item.revenue.toLocaleString()}
-                          </span>
+                          <div>
+                            <span className="inline-flex items-center font-bold text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/80">
+                              ₹{item.revenue.toLocaleString()}
+                            </span>
+                            {(item.purchaseRate || 0) > 0 && (
+                              <div className="text-[10px] font-bold text-emerald-700 mt-1">
+                                Profit: ₹{(item.totalProfit || 0).toLocaleString()}
+                              </div>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-gray-400 text-[11px] italic">₹0</span>
                         )}

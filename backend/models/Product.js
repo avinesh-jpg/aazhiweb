@@ -22,6 +22,7 @@ const productSchema = new mongoose.Schema({
     sparse: true
   },
   price: { type: Number, required: true },
+  purchaseRate: { type: Number, default: 0, min: 0, select: false },
   originalPrice: { type: Number, default: null },
   badge: { type: String, default: null },
   image: { type: String, required: true },

@@ -21,6 +21,7 @@ interface Product {
   productId: number;
   name: string;
   price: number;
+  purchaseRate?: number;
   originalPrice: number | null;
   badge: string | null;
   image: string;
@@ -52,6 +53,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
     productId: 0,
     name: '',
     price: 0,
+    purchaseRate: 0,
     originalPrice: null,
     badge: null,
     image: '',
@@ -83,6 +85,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         productId: product.productId || Date.now(),
         name: product.name || '',
         price: product.price || 0,
+        purchaseRate: product.purchaseRate || 0,
         originalPrice: product.originalPrice || null,
         badge: product.badge || null,
         image: product.image || '',
@@ -102,6 +105,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         productId: Date.now(),
         name: '',
         price: 0,
+        purchaseRate: 0,
         originalPrice: null,
         badge: null,
         image: '',
@@ -798,9 +802,25 @@ const updateSizeInitialStock = (index: number, initialStock: number) => {
             )}
           </div>
           
-          {/* Stock Information */}
-          // In ProductModal.tsx - Add these fields
-<div className="grid grid-cols-2 gap-4">
+          {/* Stock & Purchase Cost Information */}
+<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
+  <div>
+    <label className="block text-sm font-medium mb-1">Material Purchase Rate (₹)</label>
+    <input
+      type="number"
+      value={formData.purchaseRate || ''}
+      onChange={(e) => setFormData({ ...formData, purchaseRate: parseFloat(e.target.value) || 0 })}
+      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+      placeholder="Admin only (hidden from site)"
+      min="0"
+      step="any"
+    />
+    {(formData.purchaseRate || 0) > 0 && formData.price > 0 && (
+      <p className={`text-xs font-semibold mt-1 ${(formData.price - (formData.purchaseRate || 0)) >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+        Profit / unit: ₹{(formData.price - (formData.purchaseRate || 0)).toLocaleString()} ({Math.round(((formData.price - (formData.purchaseRate || 0)) / formData.price) * 100)}%)
+      </p>
+    )}
+  </div>
   <div>
     <label className="block text-sm font-medium mb-1">Stock Status</label>
     <select

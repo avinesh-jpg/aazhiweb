@@ -1273,7 +1273,17 @@ const filteredProducts = currentProductList.filter((product: any) => {
                         <td className="px-6 py-4 text-sm font-medium">{product.name}</td>
                         <td className="px-6 py-4 text-sm capitalize">{product.category}</td>
                         <td className="px-6 py-4 text-sm">{product.subcategory || '-'}</td>
-                        <td className="px-6 py-4 text-sm">₹{product.price.toLocaleString()}</td>
+                        <td className="px-6 py-4 text-sm">
+                          <div className="font-medium text-gray-900">₹{product.price.toLocaleString()}</div>
+                          {(product.purchaseRate || 0) > 0 && (
+                            <div className="text-xs text-gray-500 mt-0.5">
+                              Cost: ₹{product.purchaseRate.toLocaleString()} •{' '}
+                              <span className={(product.price - product.purchaseRate) >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                                Profit: ₹{(product.price - product.purchaseRate).toLocaleString()}
+                              </span>
+                            </div>
+                          )}
+                        </td>
                         <td className="px-6 py-4 text-sm">
   {product.sizes && product.sizes.length > 0 ? (
     <div className="space-y-1.5">

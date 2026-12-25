@@ -492,7 +492,7 @@ router.put('/orders/:orderId/payment-status', authAdmin, async (req, res) => {
 // Get All Products
 router.get('/products', authAdmin, async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
+    const products = await Product.find().select('+purchaseRate').sort({ createdAt: -1 });
     res.json({ success: true, products });
   } catch (error) {
     console.error('Get products error:', error);
@@ -1077,11 +1077,12 @@ router.get('/inventory/analytics', authAdmin, async (req, res) => {
     }
 
     const products = await Product.find({ isDeleted: { $ne: true } })
-      .select('productId name category subcategory price image sizes inStock stockQuantity createdAt')
+      .select('productId name category subcategory price +purchaseRate image sizes inStock stockQuantity createdAt')
       .lean();
 
     let totalUnitsInStock = 0;
     let totalInventoryValue = 0;
+    let totalEstimatedProfit = 0;
     let outOfStockCount = 0;
     let lowStockCount = 0;
 
@@ -1134,6 +1135,11 @@ router.get('/inventory/analytics', authAdmin, async (req, res) => {
         }
       }
 
+      const purchaseRate = Number(prod.purchaseRate) || 0;
+      const unitProfit = purchaseRate > 0 ? (prod.price || 0) - purchaseRate : 0;
+      const totalProfit = purchaseRate > 0 ? unitProfit * salesData.totalSold : 0;
+      totalEstimatedProfit += totalProfit;
+
       return {
         _id: prod._id,
         productId: prod.productId,
@@ -1141,6 +1147,8 @@ router.get('/inventory/analytics', authAdmin, async (req, res) => {
         category: prod.category,
         subcategory: prod.subcategory,
         price: prod.price,
+        purchaseRate,
+        totalProfit,
         image: prod.image,
         totalStock: stockSum,
         totalSold: salesData.totalSold,
@@ -1178,6 +1186,7 @@ router.get('/inventory/analytics', authAdmin, async (req, res) => {
         totalSoldRevenue: finalTotalSoldRevenue,
         totalMerchandiseRevenue,
         totalShippingCollected,
+        totalProfit: totalEstimatedProfit,
         totalProductsCount: products.length,
         outOfStockCount,
         lowStockCount,
