@@ -122,7 +122,7 @@ router.post('/add', async (req, res) => {
       
       if (hasNewSizeStructure) {
         // New structure: sizes are objects with name and stock
-        selectedSizeObj = product.sizes.find(s => s.name === size);
+        selectedSizeObj = product.sizes.find(s => (s.name || '').trim() === String(size || '').trim());
         
         if (!isOneSize && !selectedSizeObj) {
           return res.status(400).json({ error: 'Invalid size selected' });
@@ -189,7 +189,7 @@ router.post('/add', async (req, res) => {
           if (isOneSize) {
             selectedSizeObj = product.sizes[0];
           } else {
-            selectedSizeObj = product.sizes.find(s => s.name === normSize || s.name === size);
+            selectedSizeObj = product.sizes.find(s => (s.name || '').trim() === normSize || (s.name || '').trim() === String(size || '').trim());
           }
           
           if (selectedSizeObj && selectedSizeObj.stock < newQuantity) {
@@ -265,7 +265,7 @@ router.put('/update/:productId', async (req, res) => {
       if (isOneSize) {
         selectedSizeObj = product.sizes[0];
       } else if (itemSize) {
-        selectedSizeObj = product.sizes.find(s => s.name === itemSize);
+        selectedSizeObj = product.sizes.find(s => (s.name || '').trim() === String(itemSize || '').trim());
       }
       
       if (selectedSizeObj && selectedSizeObj.stock < quantity) {
@@ -365,7 +365,7 @@ router.post('/merge', async (req, res) => {
           if (isOneSize) {
             selectedSizeObj = product.sizes[0];
           } else if (guestItem.size) {
-            selectedSizeObj = product.sizes.find(s => s.name === guestItem.size);
+            selectedSizeObj = product.sizes.find(s => (s.name || '').trim() === String(guestItem.size || '').trim());
           }
           
           if (selectedSizeObj && selectedSizeObj.stock < guestItem.quantity) {
