@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
   TrendingUp, Package, AlertOctagon, Download, Search, 
-  RefreshCw, Clock, Flame, Award, SlidersHorizontal, IndianRupee, Calendar 
+  RefreshCw, Clock, Flame, Award, SlidersHorizontal, IndianRupee, Calendar, 
+  Banknote
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -221,45 +222,43 @@ const SalesInventoryHub: React.FC<SalesInventoryHubProps> = ({ onOpenStockModal 
           {/* Total Units Card */}
           <div className="bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border border-purple-100 rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-xl bg-purple-500 text-white flex items-center justify-center shadow-md shadow-purple-500/20 shrink-0">
-              <Package size={22} />
+              <img src="/money2.png" alt="Profit" className="w-7 h-7 object-contain" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Total In Stock</p>
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Total Profit</p>
               <h3 className="text-xl font-black text-gray-900 mt-0.5">
-                {summary.totalUnitsInStock.toLocaleString()} <span className="text-xs font-medium text-gray-500">units</span>
+                ₹{summary.totalProfit.toLocaleString()} 
               </h3>
-              <p className="text-[11px] text-gray-500 mt-0.5 truncate">Across {summary.totalProductsCount} items</p>
+              <p className="text-[11px] text-gray-500 mt-0.5 truncate"></p>
             </div>
           </div>
 
           {/* Total Retail Valuation Card */}
           <div className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border border-blue-100 rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
-              <TrendingUp size={22} />
+              <Package size={22} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Stock Valuation</p>
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Total In Stock</p>
               <h3 className="text-xl font-black text-blue-700 mt-0.5 truncate">
-                ₹{summary.totalInventoryValue.toLocaleString()}
+                {summary.totalUnitsInStock.toLocaleString()} <span className="text-xs font-medium text-gray-500">units</span>
               </h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">Retail rack value</p>
+              <p className="text-[11px] text-gray-500 mt-0.5">Across {summary.totalProductsCount} items</p>
             </div>
           </div>
 
           {/* Top Selling Product Card */}
           <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-100 rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
-              <Award size={22} />
+              <TrendingUp size={22} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">#1 Best Seller</p>
-              <h3 className="text-sm font-bold text-gray-900 mt-0.5 truncate" title={summary.topSellingProduct?.name}>
-                {summary.topSellingProduct ? summary.topSellingProduct.name : 'No sales yet'}
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Stock Valuation</p>
+              <h3 className="text-xl font-black  text-amber-700 mt-0.5 truncate">
+                ₹{summary.totalInventoryValue.toLocaleString()}
               </h3>
               <p className="text-[11px] text-amber-700 font-bold mt-0.5 truncate">
-                {summary.topSellingProduct 
-                  ? `🔥 ${summary.topSellingProduct.totalSold} sold (₹${(summary.topSellingProduct.revenue || 0).toLocaleString()})` 
-                  : '-'}
+                Retail rack value
               </p>
             </div>
           </div>
