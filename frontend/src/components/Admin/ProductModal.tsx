@@ -30,6 +30,7 @@ interface Product {
   category: string;
   categories?: string[];
   subcategory: string;
+  subcategories?: string[];
   age: string;
   description: string;
   sizes: Size[];
@@ -60,6 +61,7 @@ const normalizeCategoryOption = (cat?: string): string => {
 const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, product }) => {
   const [loading, setLoading] = useState(false);
   const [availableSubcategories, setAvailableSubcategories] = useState<Array<{name: string, path: string}>>([]);
+  const [extraSubcategories, setExtraSubcategories] = useState<Array<{name: string, category: string}>>([]);
   const [formData, setFormData] = useState<Product>({
     productId: 0,
     name: '',
@@ -73,6 +75,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
     category: 'Boys',
     categories: [],
     subcategory: '',
+    subcategories: [],
     age: '0-3',
     description: '',
     sizes: [],
@@ -106,6 +109,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         category: normalizeCategoryOption(product.category),
         categories: product.categories || [],
         subcategory: product.subcategory || '',
+        subcategories: product.subcategories || [],
         age: product.age || '0-3',
         description: product.description || '',
         sizes: product.sizes || [],
@@ -127,6 +131,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         category: 'Boys',
         categories: [],
         subcategory: '',
+        subcategories: [],
         age: '0-3',
         description: '',
         sizes: [],
@@ -161,6 +166,49 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
     };
     fetchSubcategories();
   }, [formData.category]);
+
+  useEffect(() => {
+    const fetchAllSelectedSubcategories = async () => {
+      const selectedCats = Array.from(
+        new Set([formData.category, ...(formData.categories || [])].filter(Boolean))
+      );
+      if (selectedCats.length === 0) {
+        setExtraSubcategories([]);
+        return;
+      }
+      try {
+        const token = localStorage.getItem('admin_token');
+        const results = await Promise.all(
+          selectedCats.map(async (cat) => {
+            const res = await fetch(`${API_URL}/subcategories/category/${cat}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (data.success && Array.isArray(data.subcategories)) {
+              return data.subcategories.map((sub: { name: string }) => ({
+                name: sub.name,
+                category: cat
+              }));
+            }
+            return [];
+          })
+        );
+        const flat = results.flat();
+        const seen = new Set<string>();
+        const unique = flat.filter((item) => {
+          const key = (item.name || '').trim().toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        setExtraSubcategories(unique);
+      } catch (error) {
+        console.error('Fetch extra subcategories error:', error);
+        setExtraSubcategories([]);
+      }
+    };
+    fetchAllSelectedSubcategories();
+  }, [formData.category, JSON.stringify(formData.categories || [])]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -439,6 +487,48 @@ const updateSizeInitialStock = (index: number, initialStock: number) => {
                 ))}
               </select>
             </div>
+            {extraSubcategories.length > 0 && (
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium mb-1.5">Also show in other subcategories (Optional)</label>
+                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-2 border rounded-lg bg-gray-50/50">
+                  {extraSubcategories.map((sub) => {
+                    const isPrimary = (formData.subcategory || '').trim().toLowerCase() === (sub.name || '').trim().toLowerCase();
+                    const isChecked = isPrimary || (formData.subcategories || []).some(
+                      s => s.trim().toLowerCase() === (sub.name || '').trim().toLowerCase()
+                    );
+                    return (
+                      <label
+                        key={`${sub.category}-${sub.name}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 border rounded-lg text-xs cursor-pointer ${
+                          isPrimary ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-white hover:bg-purple-50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          disabled={isPrimary}
+                          checked={isChecked}
+                          onChange={(e) => {
+                            const current = formData.subcategories || [];
+                            if (e.target.checked) {
+                              setFormData({ ...formData, subcategories: [...current, sub.name] });
+                            } else {
+                              setFormData({
+                                ...formData,
+                                subcategories: current.filter(
+                                  s => s.trim().toLowerCase() !== (sub.name || '').trim().toLowerCase()
+                                )
+                              });
+                            }
+                          }}
+                        />
+                        <span>{sub.name}</span>
+                        <span className="text-[10px] text-gray-400 capitalize">({sub.category === 'newborn' ? 'Newborn' : sub.category})</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium mb-1">Age Range</label>
               <select

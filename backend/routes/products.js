@@ -108,8 +108,12 @@ router.get('/category/:category', async (req, res) => {
 router.get('/subcategory/:subcategoryName', async (req, res) => {
   try {
     const { subcategoryName } = req.params;
+    const regex = makeFlexibleRegex(subcategoryName);
     const products = await Product.find({ 
-      subcategory: { $regex: makeFlexibleRegex(subcategoryName) }, 
+      $or: [
+        { subcategory: { $regex: regex } },
+        { subcategories: { $regex: regex } }
+      ],
       inStock: { $ne: false } 
     }).sort({ createdAt: -1 }).lean();
     
