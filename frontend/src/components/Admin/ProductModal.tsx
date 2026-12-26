@@ -28,6 +28,7 @@ interface Product {
   images: string[];
   colors: Color[];
   category: string;
+  categories?: string[];
   subcategory: string;
   age: string;
   description: string;
@@ -69,7 +70,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
     image: '',
     images: [],
     colors: [],
-    category: 'clothing',
+    category: 'Boys',
+    categories: [],
     subcategory: '',
     age: '0-3',
     description: '',
@@ -102,6 +104,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         images: product.images || [],
         colors: product.colors || [],
         category: normalizeCategoryOption(product.category),
+        categories: product.categories || [],
         subcategory: product.subcategory || '',
         age: product.age || '0-3',
         description: product.description || '',
@@ -122,6 +125,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         images: [],
         colors: [],
         category: 'Boys',
+        categories: [],
         subcategory: '',
         age: '0-3',
         description: '',
@@ -368,16 +372,59 @@ const updateSizeInitialStock = (index: number, initialStock: number) => {
               <label className="block text-sm font-medium mb-1">Category *</label>
               <select
                 value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value, subcategory: '' })}
+                onChange={(e) => {
+                  const nextPrimary = e.target.value;
+                  setFormData({
+                    ...formData,
+                    category: nextPrimary,
+                    categories: (formData.categories || []).filter(c => c.toLowerCase() !== nextPrimary.toLowerCase()),
+                    subcategory: ''
+                  });
+                }}
                 className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               >
-               <option value="Boys">Boys</option>
+                <option value="Boys">Boys</option>
                 <option value="newborn">Newborn</option>
                 <option value="Unisex">Unisex</option>
                 <option value="Girls">Girls</option>
                 {/*<option value="bedding">Bedding</option>*/}
                 <option value="women">womens</option>
               </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium mb-1.5">Also show in other categories (Optional)</label>
+              <div className="flex flex-wrap gap-3">
+                {['Boys', 'Girls', 'Unisex', 'newborn'].map((extraCat) => {
+                  const isPrimary = (formData.category || '').toLowerCase() === extraCat.toLowerCase();
+                  const isChecked = isPrimary || (formData.categories || []).some(c => c.toLowerCase() === extraCat.toLowerCase());
+                  return (
+                    <label
+                      key={extraCat}
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 border rounded-lg text-sm cursor-pointer ${
+                        isPrimary ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-white hover:bg-purple-50'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        disabled={isPrimary}
+                        checked={isChecked}
+                        onChange={(e) => {
+                          const current = formData.categories || [];
+                          if (e.target.checked) {
+                            setFormData({ ...formData, categories: [...current, extraCat] });
+                          } else {
+                            setFormData({
+                              ...formData,
+                              categories: current.filter(c => c.toLowerCase() !== extraCat.toLowerCase())
+                            });
+                          }
+                        }}
+                      />
+                      <span className="capitalize">{extraCat === 'newborn' ? 'Newborn' : extraCat}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Subcategory</label>

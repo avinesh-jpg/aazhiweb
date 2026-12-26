@@ -29,6 +29,7 @@ const productSchema = new mongoose.Schema({
   images: [{ type: String }],
   colors: [colorSchema],
   category: { type: String, required: true },
+  categories: [{ type: String }],
   subcategory: { type: String, default: '' },
   age: { type: String },
   description: { type: String, required: true },

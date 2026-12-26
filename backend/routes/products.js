@@ -89,8 +89,12 @@ const makeFlexibleRegex = (param) => {
 router.get('/category/:category', async (req, res) => {
   try {
     const { category } = req.params;
+        const regex = makeFlexibleRegex(category);
     const products = await Product.find({ 
-      category: { $regex: makeFlexibleRegex(category) }, 
+      $or: [
+        { category: { $regex: regex } },
+        { categories: { $regex: regex } }
+      ],
       inStock: { $ne: false } 
     }).sort({ createdAt: -1 }).lean();
     
