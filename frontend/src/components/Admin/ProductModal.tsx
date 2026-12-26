@@ -46,6 +46,16 @@ interface ProductModalProps {
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+const normalizeCategoryOption = (cat?: string): string => {
+  const lower = (cat || '').trim().toLowerCase();
+  if (lower === 'boys') return 'Boys';
+  if (lower === 'girls') return 'Girls';
+  if (lower === 'unisex') return 'Unisex';
+  if (lower === 'newborn') return 'newborn';
+  if (lower === 'women' || lower === 'womens') return 'women';
+  return cat || 'Boys';
+};
+
 const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, product }) => {
   const [loading, setLoading] = useState(false);
   const [availableSubcategories, setAvailableSubcategories] = useState<Array<{name: string, path: string}>>([]);
@@ -91,7 +101,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         image: product.image || '',
         images: product.images || [],
         colors: product.colors || [],
-        category: product.category || 'clothing',
+        category: normalizeCategoryOption(product.category),
         subcategory: product.subcategory || '',
         age: product.age || '0-3',
         description: product.description || '',
@@ -111,7 +121,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         image: '',
         images: [],
         colors: [],
-        category: 'clothing',
+        category: 'Boys',
         subcategory: '',
         age: '0-3',
         description: '',
