@@ -3,7 +3,6 @@ import { lazy, Suspense, useEffect } from "react";
 import { CartProvider } from "@/context/CartProvider";
 import { HelmetProvider } from 'react-helmet-async';
 import ReactGA from "react-ga4";
-import ChristmasDecorations from "@/components/ChristmasDecorations";
 
 // 🚀 LAZY LOAD - Pages load only when needed
 const Index = lazy(() => import("@/pages/Index"));
@@ -65,7 +64,6 @@ function App() {
         <Router>
           <ScrollToTop />
           <AnalyticsTracker />
-          <ChristmasDecorations />
           <Suspense fallback={<LoadingSpinner />}>
             <Routes>
               {/* Static Pages */}
