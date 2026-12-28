@@ -418,6 +418,7 @@ const updateSizeInitialStock = (index: number, initialStock: number) => {
                 <option value="Bestseller">Bestseller</option>
                 <option value="New">New</option>
                 <option value="Sale">Sale</option>
+                <option value="Premium">Premium</option>
               </select>
             </div>
             <div>

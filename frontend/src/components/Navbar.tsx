@@ -294,6 +294,12 @@ const Navbar = () => {
                                     <span className="relative z-10">NEW</span>
                                   </span>
                                 )}
+                                {sub.isPremiumBadge && (
+                                  <span className="inline-flex items-center flex-shrink-0 ml-3 px-2 py-0.5 text-[9px] font-black tracking-wider text-amber-950 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border border-amber-400/70 uppercase rounded-full shadow-xs">
+                                    <Sparkles className="w-2.5 h-2.5 text-amber-700 mr-1" />
+                                    <span>PREMIUM</span>
+                                  </span>
+                                )}
                               </button>
                             ))}
                           </div>
@@ -431,6 +437,12 @@ const Navbar = () => {
                                 <span className="crackle-shimmer-sweep" />
                                 <Sparkles className="w-2.5 h-2.5 text-yellow-300 mr-1 crackle-icon relative z-10" />
                                 <span className="relative z-10">NEW</span>
+                              </span>
+                            )}
+                            {sub.isPremiumBadge && (
+                              <span className="inline-flex items-center flex-shrink-0 ml-3 px-2 py-0.5 text-[9px] font-black tracking-wider text-amber-950 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border border-amber-400/70 uppercase rounded-full shadow-xs">
+                                <Sparkles className="w-2.5 h-2.5 text-amber-700 mr-1" />
+                                <span>PREMIUM</span>
                               </span>
                             )}
                           </button>

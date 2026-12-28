@@ -9,6 +9,7 @@ interface Subcategory {
   order: number;
   isActive: boolean;
   isNewBadge?: boolean; // 👈THIS is a new sale badgein nav bar view  
+  isPremiumBadge?: boolean;
 }
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -33,7 +34,8 @@ const SubcategoryManager = () => {
     path: '',
     order: 0,
     isActive: true,
-    isNewBadge: false // 👈 ADD THIS
+    isNewBadge: false, // 👈 ADD THIS
+    isPremiumBadge: false
   });
 
   useEffect(() => {
@@ -108,7 +110,8 @@ const SubcategoryManager = () => {
       path: item.path,
       order: item.order,
       isActive: item.isActive,
-      isNewBadge: item.isNewBadge || false // 👈 ADD THIS
+      isNewBadge: item.isNewBadge || false, // 👈 ADD THIS
+      isPremiumBadge: item.isPremiumBadge || false
     });
     setShowModal(true);
   };
@@ -121,7 +124,8 @@ const SubcategoryManager = () => {
       path: '',
       order: 0,
       isActive: true,
-      isNewBadge: false // 👈 ADD THIS
+      isNewBadge: false, // 👈 ADD THIS
+    isPremiumBadge: false
     });
   };
 
@@ -190,6 +194,12 @@ const SubcategoryManager = () => {
                               <span className="crackle-shimmer-sweep" />
                               <Sparkles className="w-2.5 h-2.5 text-yellow-300 mr-1 crackle-icon relative z-10" />
                               <span className="relative z-10">NEW</span>
+                            </span>
+                          )}
+                          {item.isPremiumBadge && (
+                            <span className="inline-flex items-center flex-shrink-0 ml-2 px-2 py-0.5 text-[9px] font-extrabold text-amber-950 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border border-amber-400/70 rounded-full uppercase shadow-xs">
+                              <Sparkles className="w-2.5 h-2.5 text-amber-700 mr-1" />
+                              <span>PREMIUM</span>
                             </span>
                           )}
                         </div>
@@ -318,6 +328,23 @@ const SubcategoryManager = () => {
                     <span className="crackle-shimmer-sweep" />
                     <Sparkles className="w-2.5 h-2.5 text-yellow-300 mr-1 crackle-icon relative z-10" />
                     <span className="relative z-10">NEW</span>
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isPremiumBadge"
+                  checked={formData.isPremiumBadge}
+                  onChange={(e) => setFormData({ ...formData, isPremiumBadge: e.target.checked })}
+                  className="w-4 h-4 text-amber-500 rounded"
+                />
+                <label htmlFor="isPremiumBadge" className="text-sm font-medium flex items-center gap-1.5 cursor-pointer">
+                  Show "PREMIUM" Badge
+                  <span className="inline-flex items-center px-2 py-0.5 text-[9px] font-extrabold text-amber-950 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border border-amber-400/70 rounded-full uppercase shadow-xs">
+                    <Sparkles className="w-2.5 h-2.5 text-amber-700 mr-1" />
+                    <span>PREMIUM</span>
                   </span>
                 </label>
               </div>
