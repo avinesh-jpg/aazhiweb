@@ -46,6 +46,7 @@ const AdminDashboard = () => {
   const [productSearchQuery, setProductSearchQuery] = useState<string>('');
   const [productCategoryFilter, setProductCategoryFilter] = useState<string>('all');
   const [productSizeFilter, setProductSizeFilter] = useState<string>('all');
+  const [selectedProductRowId, setSelectedProductRowId] = useState<string | null>(null);
   const [orderPage, setOrderPage] = useState<number>(1);
   const [ordersPerPage, setOrdersPerPage] = useState<number>(20);
   
@@ -1276,7 +1277,15 @@ const filteredProducts = currentProductList.filter((product: any) => {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {filteredProducts.map((product) => (
-                      <tr key={product._id} className="hover:bg-gray-50">
+                      <tr
+                        key={product._id}
+                        onClick={() => setSelectedProductRowId(product._id)}
+                        className={`cursor-pointer transition-colors ${
+                          selectedProductRowId === product._id
+                            ? 'bg-amber-50 ring-2 ring-inset ring-amber-400'
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
                         <td className="px-6 py-4">
                           <img src={product.image} alt={product.name} className="w-12 h-12 object-cover rounded" />
                         </td>
