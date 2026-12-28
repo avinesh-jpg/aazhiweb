@@ -37,6 +37,7 @@ interface Product {
   material: string;
   care: string;
   inStock: boolean;
+  sortOrder?: number;
 }
 
 interface ProductModalProps {
@@ -81,7 +82,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
     sizes: [],
     material: '',
     care: '',
-    inStock: true
+    inStock: true,
+    sortOrder: 0
   });
 
   const [newColor, setNewColor] = useState<Color>({
@@ -115,7 +117,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         sizes: product.sizes || [],
         material: product.material || '',
         care: product.care || '',
-        inStock: product.inStock !== undefined ? product.inStock : true
+        inStock: product.inStock !== undefined ? product.inStock : true,
+        sortOrder: product.sortOrder ?? 0
       });
     } else {
       setFormData({
@@ -137,7 +140,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         sizes: [],
         material: '',
         care: '',
-        inStock: true
+        inStock: true,
+        sortOrder: 0
       });
     }
   }, [product]);
@@ -992,6 +996,17 @@ const updateSizeInitialStock = (index: number, initialStock: number) => {
       />
     </div>
   )}
+  <div>
+    <label className="block text-sm font-medium mb-1">Display Order</label>
+    <input
+      type="number"
+      value={formData.sortOrder ?? 0}
+      onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value, 10) || 0 })}
+      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+      placeholder="0"
+    />
+    <p className="text-[11px] text-gray-500 mt-1">0 = normal, -1 = first/top, 999 = last/bottom</p>
+  </div>
 </div>
           
           {/* Action Buttons */}

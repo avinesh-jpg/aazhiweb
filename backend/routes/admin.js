@@ -559,6 +559,27 @@ router.post('/products', authAdmin, async (req, res) => {
   }
 });
 
+// Bulk reorder products (drag and drop)
+router.put('/products/reorder', authAdmin, async (req, res) => {
+  try {
+    const { orderedIds } = req.body;
+    if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'orderedIds array is required' });
+    }
+    const ops = orderedIds.map((id, index) => ({
+      updateOne: {
+        filter: { _id: id },
+        update: { $set: { sortOrder: index } }
+      }
+    }));
+    await Product.bulkWrite(ops);
+    res.json({ success: true, updated: ops.length });
+  } catch (error) {
+    console.error('Reorder products error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // Update Product
 router.put('/products/:productId', authAdmin, async (req, res) => {
   try {

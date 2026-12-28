@@ -38,6 +38,7 @@ const productSchema = new mongoose.Schema({
   material: { type: String },
   care: { type: String },
   inStock: { type: Boolean, default: true },
+  sortOrder: { type: Number, default: 0 },
   isDeleted: { type: Boolean, default: false, index: true },
   deletedAt: { type: Date, default: null },
   

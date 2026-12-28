@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Package, Users, ShoppingBag, DollarSign, TrendingUp, 
   Eye, Edit, Trash2, Plus, LogOut, X, List, Truck, Gift, FileText, AlertTriangle,
-  Search, RefreshCw, ChevronLeft, ChevronRight, Clock, Flame, Laptop, History, Sparkles
+  Search, RefreshCw, ChevronLeft, ChevronRight, Clock, Flame, Laptop, History, Sparkles, ArrowUpDown
 } from 'lucide-react';
 import { getDeviceName, setDeviceName as saveDeviceName, hasPromptedDeviceName, markDevicePrompted } from '@/utils/deviceHelper';
 import ProductModal from '@/components/Admin/ProductModal';
@@ -16,6 +16,7 @@ import BlogManager from '@/components/Admin/BlogManager';
 import StockManagerModal from '@/components/Admin/StockManagerModal';
 import SalesInventoryHub from '@/components/Admin/SalesInventoryHub';
 import StockAuditLog from '@/components/Admin/StockAuditLog';
+import ProductReorderManager from '@/components/Admin/ProductReorderManager';
 import { sortSizes, normalizeSize, getSizeSortRank } from '@/utils/sizeHelper';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -27,7 +28,7 @@ const AdminDashboard = () => {
   const [allOrders, setAllOrders] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'orders' | 'products' | 'users' | 'subcategories' | 'shipping' | 'festival' | 'combos' | 'blogs' | 'inventory' | 'analytics' | 'stock-activity'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'orders' | 'products' | 'users' | 'subcategories' | 'reorder' | 'shipping' | 'festival' | 'combos' | 'blogs' | 'inventory' | 'analytics' | 'stock-activity'>('dashboard');
   const [loading, setLoading] = useState(true);
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
@@ -610,6 +611,15 @@ const filteredProducts = currentProductList.filter((product: any) => {
           >
             <List size={18} />
             Subcategories
+          </button>
+          <button
+            onClick={() => setActiveTab('reorder')}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === 'reorder' ? 'bg-primary text-white' : 'hover:bg-gray-100'
+            }`}
+          >
+            <ArrowUpDown size={18} />
+            Reorder Products
           </button>
           <button
             onClick={() => setActiveTab('shipping')}
@@ -1418,6 +1428,11 @@ const filteredProducts = currentProductList.filter((product: any) => {
             <h1 className="text-2xl font-bold mb-6">Subcategories Management</h1>
             <SubcategoryManager />
           </div>
+        )}
+
+        {/* Reorder Products Tab */}
+        {activeTab === 'reorder' && (
+          <ProductReorderManager products={products} onSaved={fetchProducts} />
         )}
 
         {/* Shipping Tab */}

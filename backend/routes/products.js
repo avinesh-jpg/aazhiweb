@@ -26,7 +26,7 @@ router.get('/bestsellers', async (req, res) => {
 // Get all products with SEO
 router.get('/', async (req, res) => {
   try {
-    const products = await Product.find({ inStock: { $ne: false } }).sort({ createdAt: -1 }).lean();
+    const products = await Product.find({ inStock: { $ne: false } }).sort({ sortOrder: 1, createdAt: -1 }).lean();
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -70,7 +70,7 @@ router.get('/search', async (req, res) => {
 router.get('/age/:age', async (req, res) => {
   try {
     const { age } = req.params;
-    const products = await Product.find({ age, inStock: { $ne: false } }).sort({ createdAt: -1 }).lean();
+    const products = await Product.find({ age, inStock: { $ne: false } }).sort({ sortOrder: 1, createdAt: -1 }).lean();
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -96,7 +96,7 @@ router.get('/category/:category', async (req, res) => {
         { categories: { $regex: regex } }
       ],
       inStock: { $ne: false } 
-    }).sort({ createdAt: -1 }).lean();
+    }).sort({ sortOrder: 1, createdAt: -1 }).lean();
     
     res.json(products);
   } catch (error) {
@@ -115,7 +115,7 @@ router.get('/subcategory/:subcategoryName', async (req, res) => {
         { subcategories: { $regex: regex } }
       ],
       inStock: { $ne: false } 
-    }).sort({ createdAt: -1 }).lean();
+    }).sort({ sortOrder: 1, createdAt: -1 }).lean();
     
     res.json(products);
   } catch (error) {
