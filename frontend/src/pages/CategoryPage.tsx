@@ -105,6 +105,7 @@ const CategoryPage = () => {
   const [wishlisted, setWishlisted] = useState<number[]>([]);
   const [added, setAdded] = useState<number[]>([]);
   const [activeSizePicker, setActiveSizePicker] = useState<number | null>(null);
+  const [selectedAge, setSelectedAge] = useState<string>('all');
   const { addToCart } = useCart();
 
   const { type, value } = (() => {
@@ -272,6 +273,7 @@ const CategoryPage = () => {
     const fetchProducts = async () => {
       setLoading(true);
       setError(null);
+      setSelectedAge('all');
       
       try {
         let url = `${API_URL}/products`;
@@ -456,6 +458,29 @@ const CategoryPage = () => {
   };
 
   const defaultImage = "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=400&h=500&fit=crop";
+    // Collect all unique in-stock sizes/ages from the products on this page
+  const availableAges = Array.from(
+    new Set(
+      products.flatMap((p) =>
+        (p.sizes || [])
+          .filter((s: any) => typeof s === 'object' ? (s.stock || 0) > 0 : true)
+          .map((s: any) => (typeof s === 'string' ? s : s.name).trim())
+          .filter(Boolean)
+      )
+    )
+  ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  // Filter products by selected age/size
+  const filteredProducts =
+    selectedAge === 'all'
+      ? products
+      : products.filter((p) =>
+          (p.sizes || []).some((s: any) => {
+            const name = (typeof s === 'string' ? s : s.name).trim();
+            const hasStock = typeof s === 'object' ? (s.stock || 0) > 0 : true;
+            return hasStock && name === selectedAge;
+          })
+        );
 
   return (
     <>
@@ -497,9 +522,38 @@ const CategoryPage = () => {
                 {getPageTitle()}
               </h1>             
               {!loading && !error && (
-                <p className="text-gray-500 mt-2">
-                  {products.length} Handpicked Styles for your little one
-                </p>
+                <>
+                  <p className="text-gray-500 mt-2">
+                    {filteredProducts.length} Handpicked Styles for your little one
+                  </p>
+                  {availableAges.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      <button
+                        onClick={() => setSelectedAge('all')}
+                        className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                          selectedAge === 'all'
+                            ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white border-transparent shadow-sm'
+                            : 'bg-white text-gray-700 border-purple-200 hover:border-purple-400'
+                        }`}
+                      >
+                        All Sizes
+                      </button>
+                      {availableAges.map((age) => (
+                        <button
+                          key={age}
+                          onClick={() => setSelectedAge(age)}
+                          className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                            selectedAge === age
+                              ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white border-transparent shadow-sm'
+                              : 'bg-white text-gray-700 border-purple-200 hover:border-purple-400'
+                          }`}
+                        >
+                          {age}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
@@ -518,7 +572,7 @@ const CategoryPage = () => {
               </div>
             )}
 
-            {!loading && !error && products.length === 0 && (
+            {!loading && !error && filteredProducts.length === 0 && (
               <div className="text-center py-12">
                 <ShoppingBag size={48} className="mx-auto text-purple-300 mb-4 animate-float" />
                 <p className="text-gray-500">No products found in this category.</p>
@@ -539,9 +593,9 @@ const CategoryPage = () => {
               </div>
             )}
 
-            {!loading && !error && products.length > 0 && (
+            {!loading && !error && filteredProducts.length > 0 && (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {products.map((product, index) => {
+                {filteredProducts.map((product, index) => {
                   const inStock = isProductInStock(product);
                   const lowStockInfo = getLowStockInfo(product);
                   const sizesDisplay = getSizesDisplay(product);

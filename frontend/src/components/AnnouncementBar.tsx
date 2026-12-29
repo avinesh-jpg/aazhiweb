@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const DEFAULT_MESSAGES = [
-  "FREE SHIPPING ABOVE Rs.2000",
+  "FREE SHIPPING ABOVE Rs.2500",
   "100% PREMIUM COTTON",
   "MADE WITH LOVE",
   "Express 3 Days Delivery",

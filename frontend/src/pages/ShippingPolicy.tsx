@@ -9,7 +9,7 @@ const ShippingPolicy: React.FC = () => {
     <>
       <Helmet>
         <title>Shipping Policy | Aazhi – Secure Delivery Across India</title>
-        <meta name="description" content="Learn about Aazhi's shipping policy. We deliver across India within 12 days with 100% secure delivery. Track your order easily with our trusted courier partners." />
+        <meta name="description" content="Learn about Aazhi's shipping policy. We deliver across India within 2-4 days with 100% secure delivery. Track your order easily with our trusted courier partners." />
         <meta name="keywords" content="Aazhi shipping policy, delivery policy, Tiruppur clothing shipping, India delivery, order tracking, secure delivery" />
       </Helmet>
 
@@ -56,7 +56,7 @@ const ShippingPolicy: React.FC = () => {
                 We partner with trusted shipping partners to ensure your orders reach you safely and on time.
               </p>
               <p className="text-gray-300 leading-relaxed text-sm sm:text-base">
-                Orders are delivered within <span className="text-purple-400 font-semibold">12 days</span> from the date of the order and/or 
+                Orders are delivered within <span className="text-purple-400 font-semibold">2-4 days</span> from the date of the order and/or 
                 payment or as per the delivery date agreed at the time of order confirmation and delivering of the shipment, 
                 subject to courier company / post office norms.
               </p>
