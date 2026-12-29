@@ -1282,7 +1282,7 @@ const filteredProducts = currentProductList.filter((product: any) => {
                         onClick={() => setSelectedProductRowId(product._id)}
                         className={`cursor-pointer transition-colors ${
                           selectedProductRowId === product._id
-                            ? 'bg-amber-50 ring-2 ring-inset ring-amber-400'
+                            ? 'bg-primary/30 '
                             : 'hover:bg-gray-50'
                         }`}
                       >
