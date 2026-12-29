@@ -1,5 +1,6 @@
 import express from 'express';
 import Subcategory from '../models/Subcategory.js';
+import Product from '../models/Product.js';
 
 const router = express.Router();
 
@@ -55,18 +56,51 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update subcategory
+// Update subcategory (and auto-rename matching products if name changed)
 router.put('/:id', async (req, res) => {
   try {
+    const oldSub = await Subcategory.findById(req.params.id);
+    if (!oldSub) {
+      return res.status(404).json({ success: false, message: 'Subcategory not found' });
+    }
+
     if (req.body.category) {
       req.body.category = normalizeCategory(req.body.category);
     }
+
     const subcategory = await Subcategory.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true }
     );
-    res.json({ success: true, subcategory });
+
+    const oldName = (oldSub.name || '').trim();
+    const newName = (subcategory.name || '').trim();
+    let updatedProductsCount = 0;
+
+    if (oldName && newName && oldName !== newName) {
+      const escapedOld = oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const oldRegex = new RegExp(`^\\s*${escapedOld}\\s*$`, 'i');
+
+      // 1. Update primary subcategory on all matching products
+      const primaryRes = await Product.updateMany(
+        { subcategory: { $regex: oldRegex } },
+        { $set: { subcategory: newName } }
+      );
+
+      // 2. Update extra subcategories[] array on all matching products
+      const extraProducts = await Product.find({ subcategories: { $regex: oldRegex } });
+      for (const prod of extraProducts) {
+        prod.subcategories = (prod.subcategories || []).map((s) =>
+          oldRegex.test(s) ? newName : s
+        );
+        await prod.save();
+      }
+
+      updatedProductsCount = (primaryRes.modifiedCount || 0) + extraProducts.length;
+    }
+
+    res.json({ success: true, subcategory, updatedProductsCount });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
