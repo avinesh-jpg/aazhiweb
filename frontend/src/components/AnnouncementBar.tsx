@@ -24,7 +24,7 @@ const AnnouncementBar = () => {
           if (data.offer.isActive && data.offer.announcementText) {
             setMessages([
               data.offer.announcementText,
-              "FREE SHIPPING ABOVE Rs.2000",
+              "FREE SHIPPING ABOVE Rs.2500",
               "100% PREMIUM COTTON",
             ]);
           } else {
