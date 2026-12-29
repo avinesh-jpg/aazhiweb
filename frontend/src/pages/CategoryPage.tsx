@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Helmet } from 'react-helmet-async';
-import { Heart, ArrowLeft, ShoppingBag, X, Check } from "lucide-react";
+import { Heart, ArrowLeft, ShoppingBag, X, Check, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useCart } from "@/context/useCart";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -106,6 +106,7 @@ const CategoryPage = () => {
   const [added, setAdded] = useState<number[]>([]);
   const [activeSizePicker, setActiveSizePicker] = useState<number | null>(null);
   const [selectedAge, setSelectedAge] = useState<string>('all');
+  const [ageDropdownOpen, setAgeDropdownOpen] = useState<boolean>(false);
   const { addToCart } = useCart();
 
   const { type, value } = (() => {
@@ -274,6 +275,7 @@ const CategoryPage = () => {
       setLoading(true);
       setError(null);
       setSelectedAge('all');
+      setAgeDropdownOpen(false);
       
       try {
         let url = `${API_URL}/products`;
@@ -458,29 +460,61 @@ const CategoryPage = () => {
   };
 
   const defaultImage = "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=400&h=500&fit=crop";
-    // Collect all unique in-stock sizes/ages from the products on this page
-  const availableAges = Array.from(
-    new Set(
-      products.flatMap((p) =>
-        (p.sizes || [])
-          .filter((s: any) => typeof s === 'object' ? (s.stock || 0) > 0 : true)
-          .map((s: any) => (typeof s === 'string' ? s : s.name).trim())
-          .filter(Boolean)
-      )
-    )
-  ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const AGE_BUCKETS = [
+    { key: '0-6m', label: '0–6 Months', min: 0, max: 6 },
+    { key: '6-12m', label: '6–12 Months', min: 6, max: 12 },
+    { key: '1-2y', label: '1–2 Years', min: 12, max: 24 },
+    { key: '2-3y', label: '2–3 Years', min: 24, max: 36 },
+    { key: '3-4y', label: '3–4 Years', min: 36, max: 48 },
+    { key: '4-5y', label: '4–5 Years', min: 48, max: 60 },
+    { key: '5-6y', label: '5–6 Years', min: 60, max: 72 },
+    { key: '6-8y', label: '6–8 Years', min: 72, max: 96 },
+    { key: '8-10y', label: '8–10 Years', min: 96, max: 120 },
+    { key: '10-14y', label: '10–14 Years', min: 120, max: 168 },
+  ];
 
-  // Filter products by selected age/size
+  // Converts any size format ("2 - 3Y", "2-3y", "2Y-3Y", "2 Year", "18M-24M", "4Y To 6Y") into [startMonths, endMonths]
+  const parseSizeToMonths = (raw: string): [number, number] | null => {
+    const clean = raw.toLowerCase().replace(/\s*to\s*/g, '-').replace(/\s+/g, '');
+    const isMonths = clean.includes('m') && !clean.includes('y');
+    const nums = clean.match(/\d+(\.\d+)?/g)?.map(Number);
+    if (!nums || nums.length === 0) return null;
+
+    if (isMonths) {
+      const start = nums[0];
+      const end = nums[1] ?? start;
+      return [start, Math.max(start + 0.1, end)];
+    }
+
+    const hasYearUnit = clean.includes('y') || clean.includes('yr') || clean.includes('year') || nums.length >= 2;
+    if (!hasYearUnit) return null;
+
+    const start = nums[0] * 12;
+    const end = nums[1] ? nums[1] * 12 : (nums[0] + 1) * 12;
+    return [start, Math.max(start + 1, end)];
+  };
+
+  const productMatchesBucket = (product: Product, bucket: typeof AGE_BUCKETS[number]) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (product.sizes || []).some((s: any) => {
+      const name = (typeof s === 'string' ? s : s.name || '').trim();
+      const hasStock = typeof s === 'object' ? (s.stock || 0) > 0 : true;
+      if (!hasStock) return false;
+      const range = parseSizeToMonths(name);
+      if (!range) return false;
+      return range[0] < bucket.max && range[1] > bucket.min;
+    });
+  };
+
+  const availableAgeBuckets = AGE_BUCKETS.filter((bucket) =>
+    products.some((p) => productMatchesBucket(p, bucket))
+  );
+
+  const selectedBucket = AGE_BUCKETS.find((b) => b.key === selectedAge);
   const filteredProducts =
-    selectedAge === 'all'
+    selectedAge === 'all' || !selectedBucket
       ? products
-      : products.filter((p) =>
-          (p.sizes || []).some((s: any) => {
-            const name = (typeof s === 'string' ? s : s.name).trim();
-            const hasStock = typeof s === 'object' ? (s.stock || 0) > 0 : true;
-            return hasStock && name === selectedAge;
-          })
-        );
+      : products.filter((p) => productMatchesBucket(p, selectedBucket));
 
   return (
     <>
@@ -522,38 +556,112 @@ const CategoryPage = () => {
                 {getPageTitle()}
               </h1>             
               {!loading && !error && (
-                <>
-                  <p className="text-gray-500 mt-2">
-                    {filteredProducts.length} Handpicked Styles for your little one
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-2">
+                  <p className="text-gray-500 flex items-center gap-2">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">
+                      {filteredProducts.length}
+                    </span>
+                    <span>Handpicked Styles for your little one</span>
                   </p>
-                  {availableAges.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      <button
-                        onClick={() => setSelectedAge('all')}
-                        className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                          selectedAge === 'all'
-                            ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white border-transparent shadow-sm'
-                            : 'bg-white text-gray-700 border-purple-200 hover:border-purple-400'
-                        }`}
-                      >
-                        All Sizes
-                      </button>
-                      {availableAges.map((age) => (
+                  {availableAgeBuckets.length > 0 && (
+                    <div className="flex items-center gap-2 relative z-30">
+                      {ageDropdownOpen && (
+                        <div
+                          className="fixed inset-0 z-20"
+                          onClick={() => setAgeDropdownOpen(false)}
+                        />
+                      )}
+                      <div className="relative z-30">
                         <button
-                          key={age}
-                          onClick={() => setSelectedAge(age)}
-                          className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                            selectedAge === age
-                              ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white border-transparent shadow-sm'
-                              : 'bg-white text-gray-700 border-purple-200 hover:border-purple-400'
+                          type="button"
+                          onClick={() => setAgeDropdownOpen((prev) => !prev)}
+                          className={`inline-flex items-center gap-2.5 rounded-2xl pl-2 pr-3.5 py-1.5 border shadow-md transition-all duration-200 cursor-pointer ${
+                            selectedAge !== 'all' || ageDropdownOpen
+                              ? 'bg-gradient-to-r from-purple-600 to-blue-500 text-white border-transparent shadow-purple-200'
+                              : 'bg-white text-[#1e1b4b] border-purple-200 hover:border-purple-400 shadow-purple-100/70'
                           }`}
                         >
-                          {age}
+                          <span
+                            className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                              selectedAge !== 'all' || ageDropdownOpen
+                                ? 'bg-white/20 text-white'
+                                : 'bg-gradient-to-br from-purple-500 to-blue-500 text-white shadow-sm'
+                            }`}
+                          >
+                            <SlidersHorizontal size={13} />
+                          </span>
+                          <span className="text-sm font-semibold whitespace-nowrap">
+                            {selectedAge === 'all' ? 'All Ages' : (selectedBucket?.label || 'All Ages')}
+                          </span>
+                          <ChevronDown
+                            size={15}
+                            className={`transition-transform duration-200 ${ageDropdownOpen ? 'rotate-180' : ''} ${
+                              selectedAge !== 'all' || ageDropdownOpen ? 'text-white' : 'text-purple-600'
+                            }`}
+                          />
                         </button>
-                      ))}
+
+                        {ageDropdownOpen && (
+                          <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-max min-w-[148px] rounded-2xl bg-white border border-purple-200/80 shadow-xl shadow-purple-200/50 p-1.5 z-30 max-h-72 overflow-y-auto">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedAge('all');
+                                setAgeDropdownOpen(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
+                                selectedAge === 'all'
+                                  ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-sm'
+                                  : 'text-[#1e1b4b] hover:bg-purple-50 hover:text-purple-700'
+                              }`}
+                            >
+                              <span>All Ages</span>
+                              {selectedAge === 'all' && <Check size={14} />}
+                            </button>
+
+                            <div className="my-1 border-t border-purple-100" />
+
+                            {availableAgeBuckets.map((bucket) => {
+                              const isSelected = selectedAge === bucket.key;
+                              return (
+                                <button
+                                  key={bucket.key}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedAge(bucket.key);
+                                    setAgeDropdownOpen(false);
+                                  }}
+                                  className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
+                                    isSelected
+                                      ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-sm'
+                                      : 'text-gray-700 hover:bg-purple-50 hover:text-purple-700'
+                                  }`}
+                                >
+                                  <span>{bucket.label}</span>
+                                  {isSelected && <Check size={14} />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {selectedAge !== 'all' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedAge('all');
+                            setAgeDropdownOpen(false);
+                          }}
+                          className="relative z-30 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-purple-700 bg-purple-100 hover:bg-purple-200 transition-colors"
+                          title="Clear age filter"
+                        >
+                          <X size={13} /> Clear
+                        </button>
+                      )}
                     </div>
                   )}
-                </>
+                </div>
               )}
             </div>
 
