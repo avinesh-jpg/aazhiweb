@@ -840,7 +840,7 @@ const Checkout = () => {
                           ? '🎉 Eligible for Free Shipping!' 
                           : (isTamilNadu 
                               ? 'Fast delivery across Tamil Nadu (2-3 business days)' 
-                              : 'Secure delivery across India (2-4 business days)')}
+                              : 'Fast delivery across India (2-4 business days)')}
                       </p>
                     </div>
                     <span className="font-semibold bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent">
