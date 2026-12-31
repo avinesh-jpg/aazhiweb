@@ -792,16 +792,6 @@ const Checkout = () => {
                     {formErrors.state && (
                       <p className="text-xs text-red-500 font-semibold mt-1">⚠️ {formErrors.state}</p>
                     )}
-                    {formData.state && (
-                      <p className="text-xs text-purple-700 mt-1.5 font-medium flex items-center gap-1.5 bg-purple-50/80 px-2.5 py-1 rounded-lg border border-purple-100">
-                        <span>🚚</span>
-                        <span>
-                          {isTamilNaduState(formData.state) 
-                            ? 'Tamil Nadu delivery charge: ₹70' 
-                            : `${formData.state} delivery charge: ₹80`}
-                        </span>
-                      </p>
-                    )}
                   </div>
                   <div>
                     <label htmlFor="checkout-pincode" className="block text-sm font-medium mb-2 text-[#1e1b4b]">
@@ -844,22 +834,13 @@ const Checkout = () => {
                       <div className="flex items-center gap-2 flex-wrap">
                         <Truck size={16} className="text-purple-500" />
                         <span className="font-medium text-[#1e1b4b]">Standard Shipping</span>
-                        {formData.state ? (
-                          <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${isTamilNadu ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
-                            {isTamilNadu ? 'Tamil Nadu (₹70)' : `${formData.state} (₹80)`}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600">
-                            TN ₹70 / Other ₹80
-                          </span>
-                        )}
                       </div>
                       <p className="text-xs text-gray-500">
                         {isFreeShipping 
                           ? '🎉 Eligible for Free Shipping!' 
                           : (isTamilNadu 
                               ? 'Fast delivery across Tamil Nadu (2-3 business days)' 
-                              : 'Secure delivery across India (3-5 business days)')}
+                              : 'Secure delivery across India (2-4 business days)')}
                       </p>
                     </div>
                     <span className="font-semibold bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent">
